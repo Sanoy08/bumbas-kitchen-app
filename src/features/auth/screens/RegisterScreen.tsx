@@ -9,7 +9,6 @@ import { Image } from 'expo-image';
 import { isAvailableAsync, showPhoneNumberHintAsync } from 'expo-phone-number-hint';
 import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight, Check, Gift, RefreshCw, ShieldAlert, User, X } from 'lucide-react-native';
-import * as Crypto from 'expo-crypto';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -76,12 +75,13 @@ export default function RegisterScreen() {
         body: JSON.stringify({ code: trimmed, phone: phoneValue || undefined }),
       });
       const data = await res.json();
-      if (data.success && data.valid) {
+      if (data.success) {
+        const refName = data.referrerName || data.referrer?.name || 'Friend';
         setReferralStatus({
           applied: true,
-          referrerName: data.referrer?.name || 'Friend'
+          referrerName: refName
         });
-        toast.success(`Referral applied! Referred by ${data.referrer?.name || 'Friend'} 🎉`);
+        toast.success(`Referral applied! Referred by ${refName} 🎉`);
       } else {
         setReferralStatus({
           applied: false,
@@ -342,12 +342,6 @@ export default function RegisterScreen() {
 
     // --- 2. PROCEED WITH VERIFICATION ---
     try {
-      let deviceId = await AsyncStorage.getItem('app_device_id');
-      if (!deviceId) {
-        deviceId = Crypto.randomUUID();
-        await AsyncStorage.setItem('app_device_id', deviceId);
-      }
-
       const res = await fetch(`${API_URL}/auth/phone/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -355,7 +349,6 @@ export default function RegisterScreen() {
           phone: phoneValue,
           otp: otpValue,
           referralCode: referralStatus.applied ? referralInput.trim().toUpperCase() : undefined,
-          deviceId
         }),
       });
       const data = await res.json();

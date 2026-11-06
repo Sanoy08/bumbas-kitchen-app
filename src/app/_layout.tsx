@@ -10,7 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import LottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, DeviceEventEmitter, Dimensions, View } from 'react-native';
+import { Animated, DeviceEventEmitter, Dimensions, Linking, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Toaster } from 'sonner-native';
@@ -85,6 +85,24 @@ export default function RootLayout() {
   useEffect(() => {
     initAuth();
 
+    // Deep link listener for referrals
+    const handleDeepLink = (event: { url: string }) => {
+      try {
+        const url = event.url;
+        if (url && (url.includes('/refer') || url.includes('bumbaskitchenapp://refer'))) {
+          const match = url.match(/[?&]code=([A-Za-z0-9]+)/);
+          const code = match ? match[1] : '';
+          if (code) {
+            router.push({ pathname: '/refer', params: { code } });
+          }
+        }
+      } catch (e) {
+        console.log('Deep link error:', e);
+      }
+    };
+
+    const linkSub = Linking.addEventListener('url', handleDeepLink);
+
     // Listen for network restoration to re-authenticate if it failed initially
     const networkSubscription = DeviceEventEmitter.addListener('network_restored', () => {
       console.log('Network restored, re-initializing auth...');
@@ -103,9 +121,10 @@ export default function RootLayout() {
     checkFirstRun();
 
     return () => {
+      linkSub.remove();
       networkSubscription.remove();
     };
-  }, [initAuth]);
+  }, [initAuth, router]);
 
   useEffect(() => {
     if (isFirstRun !== null) {

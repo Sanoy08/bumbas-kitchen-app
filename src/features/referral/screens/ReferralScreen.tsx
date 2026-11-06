@@ -11,6 +11,7 @@ import {
   Linking,
   RefreshControl,
   Platform,
+  BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -104,6 +105,23 @@ export function ReferralScreen() {
     fetchReferralStatus();
   };
 
+  const handleBack = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(shop)');
+    }
+  }, [router]);
+
+  useEffect(() => {
+    const backAction = () => {
+      handleBack();
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [handleBack]);
+
   const handleCopyCode = async () => {
     if (!data?.referralCode) return;
     await Clipboard.setStringAsync(data.referralCode);
@@ -159,7 +177,7 @@ export function ReferralScreen() {
       {/* --- TOP BAR --- */}
       <View className="flex-row items-center px-4 py-3 bg-white border-b border-gray-100">
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={handleBack}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           className="h-10 w-10 rounded-full bg-gray-100 items-center justify-center mr-3"
           activeOpacity={0.7}
