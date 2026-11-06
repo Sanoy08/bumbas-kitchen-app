@@ -190,8 +190,8 @@ export function ReferralScreen() {
 
   if (!isInitialized || isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-[#FFF1F3]">
-        <ActivityIndicator size="large" color="#b91c1c" />
+      <View className="flex-1 justify-center items-center bg-white">
+        <ActivityIndicator size="large" color="#e11d48" />
       </View>
     );
   }
@@ -235,8 +235,8 @@ export function ReferralScreen() {
         contentContainerStyle={{ paddingBottom: 0 }}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} colors={['#b91c1c']} />}
       >
-        {/* --- TOP HERO ARTWORK (refer.webp - 4:2.75 ratio) --- */}
-        <View style={{ width: screenWidth, aspectRatio: 4 / 2.75, backgroundColor: '#FFF1F3', overflow: 'hidden' }}>
+        {/* --- TOP HERO ARTWORK (refer.webp) --- */}
+        <View style={{ width: screenWidth, aspectRatio: 4 / 2.35, backgroundColor: '#FFF1F3', overflow: 'hidden' }}>
           <Image
             source={require('../../../../assets/images/refer.webp')}
             style={{ width: '100%', height: '100%' }}
@@ -252,13 +252,13 @@ export function ReferralScreen() {
               bottom: 0,
               left: 0,
               right: 0,
-              height: 50,
+              height: 40,
             }}
           />
         </View>
 
         {/* --- MAIN CONTENT CARDS --- */}
-        <View className="px-4 mt-4">
+        <View className="px-4 mt-1">
           {/* --- 1. TICKET: YOUR REFERRAL CODE --- */}
           <View
             style={{
@@ -383,7 +383,8 @@ export function ReferralScreen() {
             end={{ x: 0, y: 1 }}
             style={{
               borderRadius: 26,
-              padding: 20,
+              paddingHorizontal: 16,
+              paddingVertical: 18,
               marginBottom: 20,
               overflow: 'hidden',
               shadowColor: '#880826',
@@ -395,19 +396,30 @@ export function ReferralScreen() {
           >
             {/* Header */}
             <View className="flex-row justify-between items-center mb-3">
-              <View className="flex-row items-center">
-                <BarChart2 size={18} color="#ffffff" />
-                <Text className="text-white font-bold text-sm ml-2 font-sans">
+              <View className="flex-row items-center flex-1 mr-2">
+                <BarChart2 size={16} color="#ffffff" />
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  className="text-white font-bold text-[13px] ml-1.5 font-sans"
+                >
                   Your Referral Summary
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setIsHistoryModalOpen(true)}
                 activeOpacity={0.7}
-                className="flex-row items-center py-1 px-2 rounded-lg bg-white/10"
+                className="flex-row items-center py-1 px-2.5 rounded-lg bg-white/15"
+                style={{ flexShrink: 0 }}
               >
-                <Text className="text-white text-xs font-semibold font-sans mr-1">View History</Text>
-                <ArrowRight size={12} color="#ffffff" />
+                <Text
+                  numberOfLines={1}
+                  className="text-white text-[11px] font-semibold font-sans mr-1"
+                >
+                  View History
+                </Text>
+                <ArrowRight size={11} color="#ffffff" />
               </TouchableOpacity>
             </View>
 
@@ -610,9 +622,22 @@ export function ReferralScreen() {
                           <Text className="text-xs font-bold text-gray-900 font-sans" numberOfLines={1}>
                             {friend.name}
                           </Text>
-                          <Text className="text-[11px] text-gray-400 font-medium font-sans">
-                            {friend.phoneMasked}
-                          </Text>
+                          <View className="flex-row items-center mt-0.5">
+                            <Text className="text-[11px] text-gray-500 font-medium font-sans">
+                              {friend.phoneMasked}
+                            </Text>
+                            {friend.createdAt ? (
+                              <>
+                                <Text className="text-gray-300 mx-1.5">•</Text>
+                                <Text className="text-[10px] text-gray-400 font-sans">
+                                  {new Date(friend.createdAt).toLocaleDateString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                  })}
+                                </Text>
+                              </>
+                            ) : null}
+                          </View>
                         </View>
                       </View>
 

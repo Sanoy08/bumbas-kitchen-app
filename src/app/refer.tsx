@@ -20,7 +20,7 @@ export default function ReferRoute() {
 
   if (!isInitialized) {
     return (
-      <View className="flex-1 justify-center items-center bg-gray-50">
+      <View className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color="#e11d48" />
       </View>
     );
