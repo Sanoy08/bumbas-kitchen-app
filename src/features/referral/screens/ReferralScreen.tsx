@@ -12,13 +12,14 @@ import {
   RefreshControl,
   Platform,
   BackHandler,
-  Dimensions,
   Modal,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import {
@@ -46,7 +47,6 @@ import { toast } from 'sonner-native';
 import { useAuthStore } from '@/shared/store/authStore';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
-const { width: screenWidth } = Dimensions.get('window');
 
 type ReferredFriend = {
   id: string;
@@ -75,6 +75,7 @@ type ReferralData = {
 export function ReferralScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const { user, token, isInitialized } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState(true);
@@ -243,6 +244,17 @@ export function ReferralScreen() {
             contentPosition="top"
             priority="high"
           />
+          {/* Seamless Bottom Fade Gradient */}
+          <LinearGradient
+            colors={['rgba(255, 241, 243, 0)', 'rgba(255, 241, 243, 0.7)', '#FFF1F3']}
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 50,
+            }}
+          />
         </View>
 
         {/* --- MAIN CONTENT CARDS --- */}
@@ -279,11 +291,15 @@ export function ReferralScreen() {
             <TouchableOpacity
               onPress={handleCopyCode}
               activeOpacity={0.7}
-              className="flex-row items-center justify-between bg-[#FFF0F3] rounded-2xl px-4 py-2.5"
+              className="flex-row items-center justify-between bg-[#FFF0F3] rounded-2xl px-3 py-2.5"
             >
+              {/* Left spacer matching copy button width to ensure mathematical center */}
+              <View style={{ width: 44 }} />
+
               <Text
-                className="text-2xl sm:text-3xl font-black text-[#880826] font-sans tracking-widest flex-1 text-center pl-8"
+                className="text-2xl sm:text-3xl font-black text-[#880826] font-sans tracking-widest flex-1 text-center"
                 numberOfLines={1}
+                adjustsFontSizeToFit
               >
                 {referralCode}
               </Text>
@@ -295,23 +311,25 @@ export function ReferralScreen() {
           </View>
 
           {/* --- 2. ACTION BUTTONS: SHARE INVITE & COPY LINK --- */}
-          <View className="flex-row gap-3 mb-5">
+          <View className="flex-row gap-2.5 sm:gap-3 mb-5">
             <TouchableOpacity
               onPress={handleShareInvite}
               activeOpacity={0.85}
-              className="flex-1 bg-[#b91c1c] py-3.5 px-4 rounded-2xl flex-row items-center justify-center shadow-md shadow-rose-900/20"
+              className="flex-1 bg-[#b91c1c] py-3.5 px-2.5 sm:px-4 rounded-2xl flex-row items-center justify-center shadow-md shadow-rose-900/20"
             >
-              <Share2 size={18} color="#ffffff" />
-              <Text className="text-white font-bold text-sm font-sans ml-2">Share Invite</Text>
+              <Share2 size={17} color="#ffffff" />
+              <Text className="text-white font-bold text-xs sm:text-sm font-sans ml-1.5 sm:ml-2" numberOfLines={1}>
+                Share Invite
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={handleCopyLink}
               activeOpacity={0.85}
-              className="flex-1 bg-white border-2 border-[#b91c1c] py-3.5 px-4 rounded-2xl flex-row items-center justify-center shadow-sm"
+              className="flex-1 bg-white border-2 border-[#b91c1c] py-3.5 px-2.5 sm:px-4 rounded-2xl flex-row items-center justify-center shadow-sm"
             >
-              <Link2 size={18} color="#b91c1c" />
-              <Text className="text-[#b91c1c] font-bold text-sm font-sans ml-2" numberOfLines={1}>
+              <Link2 size={17} color="#b91c1c" />
+              <Text className="text-[#b91c1c] font-bold text-xs sm:text-sm font-sans ml-1.5 sm:ml-2" numberOfLines={1}>
                 Copy Referral Link
               </Text>
             </TouchableOpacity>
@@ -358,8 +376,23 @@ export function ReferralScreen() {
             </View>
           </View>
 
-          {/* --- 4. YOUR REFERRAL SUMMARY (CRIMSON RED CARD) --- */}
-          <View className="bg-[#8b0021] rounded-[26px] p-5 shadow-md shadow-rose-950/20 mb-5 overflow-hidden">
+          {/* --- 4. YOUR REFERRAL SUMMARY (CRIMSON TOP-TO-BOTTOM GRADIENT CARD) --- */}
+          <LinearGradient
+            colors={['#b91c1c', '#880826', '#540212']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={{
+              borderRadius: 26,
+              padding: 20,
+              marginBottom: 20,
+              overflow: 'hidden',
+              shadowColor: '#880826',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.25,
+              shadowRadius: 10,
+              elevation: 4,
+            }}
+          >
             {/* Header */}
             <View className="flex-row justify-between items-center mb-3">
               <View className="flex-row items-center">
@@ -419,10 +452,24 @@ export function ReferralScreen() {
                 <Text className="text-white/80 text-xs font-medium font-sans">Total Earned</Text>
               </View>
             </View>
-          </View>
+          </LinearGradient>
 
           {/* --- 5. REFERRAL POLICY CARD --- */}
-          <View className="bg-white rounded-[26px] p-5 shadow-sm border border-rose-100/80 mb-6">
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 26,
+              padding: 20,
+              borderWidth: 1,
+              borderColor: 'rgba(254, 226, 226, 0.8)',
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.05,
+              shadowRadius: 6,
+              elevation: 3,
+              zIndex: 10,
+            }}
+          >
             <View className="flex-row items-center mb-3">
               <Info size={17} color="#b91c1c" />
               <Text className="text-sm font-bold text-[#880826] font-sans ml-2">
@@ -469,13 +516,32 @@ export function ReferralScreen() {
           </View>
         </View>
 
-        {/* --- BOTTOM DECORATIVE ARTWORK (Remaining bottom part of refer.webp) --- */}
-        <View style={{ width: screenWidth, aspectRatio: 4 / 1.25, overflow: 'hidden', marginTop: 4 }}>
+        {/* --- BOTTOM DECORATIVE ARTWORK (Underlapping Referral Policy Card) --- */}
+        <View
+          style={{
+            width: screenWidth,
+            height: Math.round(screenWidth * 0.28),
+            overflow: 'hidden',
+            marginTop: -Math.round(screenWidth * 0.14),
+            zIndex: 1,
+          }}
+        >
           <Image
             source={require('../../../../assets/images/refer.webp')}
             style={{ width: '100%', height: '100%' }}
             contentFit="cover"
             contentPosition="bottom"
+          />
+          {/* Seamless Top Fade Gradient */}
+          <LinearGradient
+            colors={['#FFF1F3', 'rgba(255, 241, 243, 0.6)', 'rgba(255, 241, 243, 0)']}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 35,
+            }}
           />
         </View>
       </ScrollView>
