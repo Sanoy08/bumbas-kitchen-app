@@ -134,8 +134,9 @@ export function ReferralScreen() {
   }, [handleBack]);
 
   const handleCopyCode = async () => {
-    if (!data?.referralCode) return;
-    await Clipboard.setStringAsync(data.referralCode);
+    const code = data?.referralCode || (user as any)?.referralCode;
+    if (!code) return;
+    await Clipboard.setStringAsync(code);
     if (Platform.OS === 'android' || Platform.OS === 'ios') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
@@ -143,12 +144,12 @@ export function ReferralScreen() {
   };
 
   const getShareLink = () => {
-    const code = data?.referralCode || '';
+    const code = data?.referralCode || (user as any)?.referralCode || '';
     return `https://www.bumbaskitchen.app/refer?code=${code}`;
   };
 
   const getShareMessage = () => {
-    const code = data?.referralCode || '';
+    const code = data?.referralCode || (user as any)?.referralCode || '';
     return `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on orders over ₹499! Download here: ${getShareLink()}`;
   };
 
@@ -188,7 +189,7 @@ export function ReferralScreen() {
     );
   }
 
-  const referralCode = data?.referralCode || '------';
+  const referralCode = data?.referralCode || (user as any)?.referralCode || '------';
   const invitedCount = data?.friends?.length || 0;
   const completedCount = data?.referralCount || 0;
   const totalEarned = data?.totalCoinsEarned || 0;

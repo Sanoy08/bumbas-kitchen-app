@@ -5,6 +5,7 @@ import { usePushNotification } from '@/shared/hooks/usePushNotification';
 import { zodResolver } from '@hookform/resolvers/zod';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
+import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { isAvailableAsync, showPhoneNumberHintAsync } from 'expo-phone-number-hint';
 import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -624,7 +625,7 @@ export default function RegisterScreen() {
                             });
                           }}
                         />
-                        {referralInput.length === 6 && (
+                        {referralInput.length === 6 ? (
                           <TouchableOpacity
                             onPress={() => validateReferral(referralInput)}
                             disabled={isValidatingReferral}
@@ -636,7 +637,33 @@ export default function RegisterScreen() {
                               <Text className="text-xs font-bold text-rose-600 font-sans">Apply</Text>
                             )}
                           </TouchableOpacity>
-                        )}
+                        ) : referralInput.length === 0 ? (
+                          <TouchableOpacity
+                            onPress={async () => {
+                              try {
+                                const clip = await Clipboard.getStringAsync();
+                                if (clip && clip.trim().length === 6) {
+                                  const upper = clip.trim().toUpperCase().replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/g, '');
+                                  if (upper.length === 6) {
+                                    setReferralInput(upper);
+                                    validateReferral(upper);
+                                  } else {
+                                    toast.info('Clipboard code contains invalid characters');
+                                  }
+                                } else if (clip) {
+                                  toast.info('Clipboard does not contain a 6-character code');
+                                } else {
+                                  toast.info('Clipboard is empty');
+                                }
+                              } catch (e) {
+                                console.log('Paste error:', e);
+                              }
+                            }}
+                            className="px-3.5 h-full justify-center bg-gray-50 border-l border-gray-200"
+                          >
+                            <Text className="text-xs font-bold text-gray-500 font-sans">Paste</Text>
+                          </TouchableOpacity>
+                        ) : null}
                       </View>
                       {referralStatus.error ? (
                         <Text className="text-red-500 text-xs mt-1 px-1 font-sans">{referralStatus.error}</Text>

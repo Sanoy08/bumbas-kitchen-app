@@ -126,7 +126,7 @@ export function ReferralHistoryScreen() {
 
   const handleShareInvite = async () => {
     try {
-      const code = data?.referralCode || '';
+      const code = data?.referralCode || (user as any)?.referralCode || '';
       const link = `https://www.bumbaskitchen.app/refer?code=${code}`;
       const message = `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on orders over ₹499! Download here: ${link}`;
 
@@ -300,6 +300,51 @@ export function ReferralHistoryScreen() {
             <Text style={{ color: '#fef08a', fontWeight: '700', fontSize: 11 }}>
               Min order ₹499
             </Text>
+          </View>
+
+          {/* Quick Invite & Code Row */}
+          <View
+            style={{
+              marginTop: 10,
+              paddingTop: 10,
+              borderTopWidth: 1,
+              borderTopColor: 'rgba(255, 255, 255, 0.12)',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={{ color: 'rgba(255, 255, 255, 0.75)', fontSize: 11, fontWeight: '600' }}>
+                Your Code:
+              </Text>
+              <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 13, letterSpacing: 1, marginLeft: 6 }}>
+                {data?.referralCode || (user as any)?.referralCode || '------'}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={handleShareInvite}
+              activeOpacity={0.8}
+              style={{
+                backgroundColor: '#FFFFFF',
+                paddingVertical: 5,
+                paddingHorizontal: 12,
+                borderRadius: 999,
+                flexDirection: 'row',
+                alignItems: 'center',
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.1,
+                shadowRadius: 2,
+                elevation: 1,
+              }}
+            >
+              <Share2 size={12} color="#b91c1c" />
+              <Text style={{ color: '#b91c1c', fontWeight: '700', fontSize: 11, marginLeft: 5 }}>
+                Share Invite
+              </Text>
+            </TouchableOpacity>
           </View>
         </LinearGradient>
 
