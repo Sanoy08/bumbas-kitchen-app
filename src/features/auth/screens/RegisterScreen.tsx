@@ -584,7 +584,7 @@ export default function RegisterScreen() {
                             Referral Applied: {referralInput.toUpperCase()}
                           </Text>
                           <Text className="text-[11px] text-green-700 font-medium font-sans">
-                            Referred by {referralStatus.referrerName} (+50 Coins on 1st order ≥ ₹499)
+                            Referred by {referralStatus.referrerName} (+50 Coins on orders ≥ ₹499)
                           </Text>
                         </View>
                       </View>

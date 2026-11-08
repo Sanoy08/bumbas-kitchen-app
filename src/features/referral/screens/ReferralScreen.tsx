@@ -149,7 +149,7 @@ export function ReferralScreen() {
 
   const getShareMessage = () => {
     const code = data?.referralCode || '';
-    return `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on your 1st order over ₹499! Download here: ${getShareLink()}`;
+    return `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on orders over ₹499! Download here: ${getShareLink()}`;
   };
 
   const handleCopyLink = async () => {
@@ -350,7 +350,7 @@ export function ReferralScreen() {
                   <ShoppingCart size={20} color="#b91c1c" />
                 </View>
                 <Text className="text-[11px] font-semibold text-gray-800 font-sans text-center leading-tight">
-                  They place first order of ₹499+
+                  They order total ₹499+
                 </Text>
               </View>
 
@@ -485,7 +485,7 @@ export function ReferralScreen() {
               <View className="flex-row items-center py-2.5">
                 <ShoppingCart size={16} color="#b91c1c" />
                 <Text className="text-xs font-medium text-gray-700 font-sans ml-3 flex-1">
-                  Minimum first order: <Text className="font-bold text-gray-900">₹499</Text>
+                  Total qualifying orders: <Text className="font-bold text-gray-900">₹499</Text>
                 </Text>
               </View>
 
@@ -500,13 +500,6 @@ export function ReferralScreen() {
                 <Calendar size={16} color="#b91c1c" />
                 <Text className="text-xs font-medium text-gray-700 font-sans ml-3 flex-1">
                   Wallet reward expires in <Text className="font-bold text-gray-900">30 days</Text>
-                </Text>
-              </View>
-
-              <View className="flex-row items-center py-2.5">
-                <Coins size={16} color="#b91c1c" />
-                <Text className="text-xs font-medium text-gray-700 font-sans ml-3 flex-1">
-                  Referral limit: <Text className="font-bold text-gray-900">Unlimited friends</Text>
                 </Text>
               </View>
 

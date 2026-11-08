@@ -42,6 +42,7 @@ type ReferredFriend = {
   rewardCreditedAt: string | null;
   coinsEarned: number;
   qualifyingOrderAmount: number | null;
+  cumulativeSpent?: number;
 };
 
 type ReferralData = {
@@ -127,7 +128,7 @@ export function ReferralHistoryScreen() {
     try {
       const code = data?.referralCode || '';
       const link = `https://www.bumbaskitchen.app/refer?code=${code}`;
-      const message = `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on your 1st order over ₹499! Download here: ${link}`;
+      const message = `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on orders over ₹499! Download here: ${link}`;
 
       await Share.share({
         message,
@@ -243,7 +244,7 @@ export function ReferralHistoryScreen() {
             </View>
             <View style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)', paddingHorizontal: 10, paddingVertical: 2, borderRadius: 999 }}>
               <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '600' }}>
-                Unlimited Invites
+                50 Coins / Friend
               </Text>
             </View>
           </View>
@@ -288,16 +289,16 @@ export function ReferralHistoryScreen() {
             </View>
           </View>
 
-          {/* Unlimited Info Row */}
+          {/* Info Row */}
           <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.15)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Sparkles size={14} color="#fef08a" />
               <Text style={{ color: 'rgba(255, 255, 255, 0.9)', fontSize: 11, fontWeight: '600', marginLeft: 6 }}>
-                Unlimited Referrals Active
+                Invite friends & earn 50 Coins
               </Text>
             </View>
             <Text style={{ color: '#fef08a', fontWeight: '700', fontSize: 11 }}>
-              50 Coins per friend
+              Min order ₹499
             </Text>
           </View>
         </LinearGradient>
@@ -422,10 +423,10 @@ export function ReferralHistoryScreen() {
             </Text>
             <Text style={{ fontSize: 12, color: '#6B7280', textAlign: 'center', marginTop: 6, marginBottom: 24, paddingHorizontal: 16, lineHeight: 18 }}>
               {activeTab === 'all'
-                ? 'Share your referral code with your friends and earn 50 Coins on their first delivered order of ₹499+!'
+                ? 'Share your referral code with your friends and earn 50 Coins once their total orders reach ₹499+!'
                 : activeTab === 'completed'
-                ? 'Once your referred friends complete their first order of ₹499+, they will appear here.'
-                : 'All your invited friends have completed their first orders!'}
+                ? 'Once your referred friends complete orders of ₹499+, they will appear here.'
+                : 'All your invited friends have completed their orders!'}
             </Text>
 
             {data?.canInviteMore && (
@@ -492,23 +493,23 @@ export function ReferralHistoryScreen() {
                     borderBottomColor: '#F3F4F6',
                   }}
                 >
+                  {/* Top: Avatar + Friend Info + Status Pill */}
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    {/* Left: Avatar + Friend Info */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 }}>
                       <View
                         style={{
-                          height: 44,
-                          width: 44,
-                          borderRadius: 22,
-                          backgroundColor: '#FFF1F2',
+                          height: 42,
+                          width: 42,
+                          borderRadius: 21,
+                          backgroundColor: isRewarded ? '#F0FDF4' : '#FFF1F2',
                           borderWidth: 1,
-                          borderColor: '#FFE4E6',
+                          borderColor: isRewarded ? '#DCFCE7' : '#FFE4E6',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          marginRight: 12,
+                          marginRight: 10,
                         }}
                       >
-                        <Text style={{ color: '#9F1239', fontWeight: '900', fontSize: 16 }}>
+                        <Text style={{ color: isRewarded ? '#15803D' : '#9F1239', fontWeight: '900', fontSize: 16 }}>
                           {initial}
                         </Text>
                       </View>
@@ -516,8 +517,8 @@ export function ReferralHistoryScreen() {
                         <Text style={{ fontSize: 14, fontWeight: '700', color: '#111827' }} numberOfLines={1}>
                           {friend.name}
                         </Text>
-                        <Text style={{ fontSize: 12, color: '#6B7280', fontWeight: '500', marginTop: 2 }}>
-                          {friend.phoneMasked}
+                        <Text style={{ fontSize: 11, color: '#6B7280', fontWeight: '500', marginTop: 1 }}>
+                          {friend.phoneMasked} • {formattedDate || 'Recent'}
                         </Text>
                       </View>
                     </View>
@@ -525,27 +526,27 @@ export function ReferralHistoryScreen() {
                     {/* Right: Status Pill */}
                     <View>
                       {isRewarded ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#BBF7D0', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#BBF7D0', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                           <CheckCircle2 size={12} color="#16a34a" />
                           <Text style={{ fontSize: 11, fontWeight: '700', color: '#15803D', marginLeft: 4 }}>
-                            +{friend.coinsEarned || 50} Coins
+                            +50 Coins
                           </Text>
                         </View>
                       ) : isUnderReview ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                           <ShieldCheck size={12} color="#2563eb" />
                           <Text style={{ fontSize: 11, fontWeight: '700', color: '#1D4ED8', marginLeft: 4 }}>
                             In Review
                           </Text>
                         </View>
                       ) : isRejected ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                           <Text style={{ fontSize: 11, fontWeight: '500', color: '#6B7280' }}>
                             Not Eligible
                           </Text>
                         </View>
                       ) : (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                           <Clock size={12} color="#d97706" />
                           <Text style={{ fontSize: 11, fontWeight: '700', color: '#B45309', marginLeft: 4 }}>
                             Waiting Order
@@ -555,22 +556,170 @@ export function ReferralHistoryScreen() {
                     </View>
                   </View>
 
-                  {/* Bottom Meta row: Date + Qualifying note */}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#F9FAFB' }}>
-                    <Text style={{ fontSize: 11, color: '#9CA3AF' }}>
-                      {formattedDate ? `Joined: ${formattedDate}` : 'Recently joined'}
-                    </Text>
+                  {/* Visual Step Tracker Line ("কী কী বাকি আছে") */}
+                  {!isRejected ? (
+                    <View style={{ marginTop: 10, backgroundColor: '#F9FAFB', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#F3F4F6' }}>
+                      {/* Step Nodes & Connecting Line */}
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
+                        {/* Step 1: Joined */}
+                        <View style={{ alignItems: 'center', width: 68 }}>
+                          <View
+                            style={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: 11,
+                              backgroundColor: '#DCFCE7',
+                              borderWidth: 1.5,
+                              borderColor: '#16A34A',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <CheckCircle2 size={12} color="#16A34A" />
+                          </View>
+                          <Text style={{ fontSize: 10, fontWeight: '700', color: '#16A34A', marginTop: 3 }}>
+                            1. Joined
+                          </Text>
+                        </View>
 
-                    {isRewarded && friend.qualifyingOrderAmount ? (
-                      <Text style={{ fontSize: 11, fontWeight: '600', color: '#4B5563' }}>
-                        Order Value: ₹{friend.qualifyingOrderAmount}
+                        {/* Line 1 -> 2 */}
+                        <View
+                          style={{
+                            flex: 1,
+                            height: 2,
+                            backgroundColor: isRewarded || isUnderReview ? '#16A34A' : '#E5E7EB',
+                            marginHorizontal: 4,
+                            marginBottom: 12,
+                          }}
+                        />
+
+                        {/* Step 2: 1st Order ₹499+ */}
+                        <View style={{ alignItems: 'center', width: 88 }}>
+                          <View
+                            style={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: 11,
+                              backgroundColor: isRewarded ? '#DCFCE7' : isUnderReview ? '#DBEAFE' : '#FEF3C7',
+                              borderWidth: 1.5,
+                              borderColor: isRewarded ? '#16A34A' : isUnderReview ? '#2563EB' : '#D97706',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            {isRewarded ? (
+                              <CheckCircle2 size={12} color="#16A34A" />
+                            ) : isUnderReview ? (
+                              <Clock size={12} color="#2563EB" />
+                            ) : (
+                              <Clock size={12} color="#D97706" />
+                            )}
+                          </View>
+                          <Text
+                            style={{
+                              fontSize: 10,
+                              fontWeight: '700',
+                              color: isRewarded ? '#16A34A' : isUnderReview ? '#2563EB' : '#D97706',
+                              marginTop: 3,
+                              textAlign: 'center',
+                            }}
+                          >
+                            {isRewarded
+                              ? '2. ₹499+ Done'
+                              : isUnderReview
+                              ? '2. In Review'
+                              : friend.cumulativeSpent && friend.cumulativeSpent > 0
+                              ? `2. ₹${friend.cumulativeSpent}/₹499`
+                              : '2. ₹499+ Orders'}
+                          </Text>
+                        </View>
+
+                        {/* Line 2 -> 3 */}
+                        <View
+                          style={{
+                            flex: 1,
+                            height: 2,
+                            backgroundColor: isRewarded ? '#16A34A' : '#E5E7EB',
+                            marginHorizontal: 4,
+                            marginBottom: 12,
+                          }}
+                        />
+
+                        {/* Step 3: 50 Coins Reward */}
+                        <View style={{ alignItems: 'center', width: 68 }}>
+                          <View
+                            style={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: 11,
+                              backgroundColor: isRewarded ? '#DCFCE7' : '#F3F4F6',
+                              borderWidth: 1.5,
+                              borderColor: isRewarded ? '#16A34A' : '#D1D5DB',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <Gift size={12} color={isRewarded ? '#16A34A' : '#9CA3AF'} />
+                          </View>
+                          <Text
+                            style={{
+                              fontSize: 10,
+                              fontWeight: '700',
+                              color: isRewarded ? '#16A34A' : '#9CA3AF',
+                              marginTop: 3,
+                            }}
+                          >
+                            3. 50 Coins
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* Explicit Pending Status Banner */}
+                      <View
+                        style={{
+                          marginTop: 8,
+                          paddingVertical: 6,
+                          paddingHorizontal: 8,
+                          borderRadius: 8,
+                          backgroundColor: isRewarded ? '#F0FDF4' : isUnderReview ? '#EFF6FF' : '#FFFBEB',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                        }}
+                      >
+                        {isRewarded ? (
+                          <CheckCircle2 size={12} color="#16A34A" />
+                        ) : isUnderReview ? (
+                          <ShieldCheck size={12} color="#2563EB" />
+                        ) : (
+                          <Clock size={12} color="#D97706" />
+                        )}
+                        <Text
+                          style={{
+                            fontSize: 11,
+                            fontWeight: '600',
+                            marginLeft: 6,
+                            flex: 1,
+                            color: isRewarded ? '#15803D' : isUnderReview ? '#1D4ED8' : '#B45309',
+                          }}
+                        >
+                          {isRewarded
+                            ? `Completed • Total orders of ₹${friend.cumulativeSpent || friend.qualifyingOrderAmount || 499} delivered, 50 Coins credited!`
+                            : isUnderReview
+                            ? 'Order placed! Waiting for delivery confirmation.'
+                            : friend.cumulativeSpent && friend.cumulativeSpent > 0
+                            ? `Pending • Ordered ₹${friend.cumulativeSpent} / ₹499 (₹${Math.max(0, 499 - friend.cumulativeSpent)} more needed for 50 Coins)`
+                            : 'Pending: Friend needs orders totaling min ₹499'}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={{ marginTop: 8, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: '#F3F4F6', flexDirection: 'row', alignItems: 'center' }}>
+                      <Info size={12} color="#6B7280" />
+                      <Text style={{ fontSize: 11, color: '#6B7280', marginLeft: 6 }}>
+                        Order was cancelled or did not meet referral criteria.
                       </Text>
-                    ) : !isRewarded && !isRejected ? (
-                      <Text style={{ fontSize: 11, color: '#D97706', fontWeight: '500' }}>
-                        Min order ₹499 needed
-                      </Text>
-                    ) : null}
-                  </View>
+                    </View>
+                  )}
                 </View>
               );
             })}
@@ -596,9 +745,9 @@ export function ReferralHistoryScreen() {
               Referral Reward Rules
             </Text>
             <Text style={{ fontSize: 11, color: '#4B5563', lineHeight: 18 }}>
-              • Coins are automatically credited once your friend's first order of at least ₹499 is delivered.{'\n'}
+              • Coins are automatically credited once your friend's total orders reach at least ₹499.{'\n'}
               • Wallet coins are valid for 30 days and can be used on your next delicious order.{'\n'}
-              • Refer unlimited friends and earn 50 Coins for every successful referral!
+              • Earn 50 Coins for every successful referral!
             </Text>
           </View>
         </View>
