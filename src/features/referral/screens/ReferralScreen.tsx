@@ -12,8 +12,6 @@ import {
   RefreshControl,
   Platform,
   BackHandler,
-  Modal,
-  Pressable,
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,7 +38,6 @@ import {
   Sparkles,
   Users,
   Wallet,
-  X,
   ShieldCheck,
 } from 'lucide-react-native';
 import { toast } from 'sonner-native';
@@ -81,7 +78,6 @@ export function ReferralScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [data, setData] = useState<ReferralData | null>(null);
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
   const fetchReferralStatus = useCallback(async () => {
     try {
@@ -130,16 +126,12 @@ export function ReferralScreen() {
 
   useEffect(() => {
     const backAction = () => {
-      if (isHistoryModalOpen) {
-        setIsHistoryModalOpen(false);
-        return true;
-      }
       handleBack();
       return true;
     };
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
-  }, [handleBack, isHistoryModalOpen]);
+  }, [handleBack]);
 
   const handleCopyCode = async () => {
     if (!data?.referralCode) return;
@@ -157,7 +149,7 @@ export function ReferralScreen() {
 
   const getShareMessage = () => {
     const code = data?.referralCode || '';
-    return `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get ₹20 in your wallet on your 1st order over ₹499! Download here: ${getShareLink()}`;
+    return `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on your 1st order over ₹499! Download here: ${getShareLink()}`;
   };
 
   const handleCopyLink = async () => {
@@ -370,7 +362,7 @@ export function ReferralScreen() {
                   <Wallet size={20} color="#b91c1c" />
                 </View>
                 <Text className="text-[11px] font-semibold text-gray-800 font-sans text-center leading-tight">
-                  You both get{'\n'}₹20 in wallet
+                  You both get{'\n'}50 Coins in wallet
                 </Text>
               </View>
             </View>
@@ -408,7 +400,7 @@ export function ReferralScreen() {
                 </Text>
               </View>
               <TouchableOpacity
-                onPress={() => setIsHistoryModalOpen(true)}
+                onPress={() => router.push('/account/refer-history')}
                 activeOpacity={0.7}
                 className="flex-row items-center py-1 px-2.5 rounded-lg bg-white/15"
                 style={{ flexShrink: 0 }}
@@ -458,10 +450,10 @@ export function ReferralScreen() {
                 <View className="flex-row items-center mb-1">
                   <Wallet size={16} color="#fef08a" />
                   <Text className="text-2xl font-black text-[#fef08a] font-sans ml-1.5">
-                    ₹{totalEarned}
+                    {totalEarned}
                   </Text>
                 </View>
-                <Text className="text-white/80 text-xs font-medium font-sans">Total Earned</Text>
+                <Text className="text-white/80 text-xs font-medium font-sans">Coins Earned</Text>
               </View>
             </View>
           </LinearGradient>
@@ -500,7 +492,7 @@ export function ReferralScreen() {
               <View className="flex-row items-center py-2.5">
                 <Wallet size={16} color="#b91c1c" />
                 <Text className="text-xs font-medium text-gray-700 font-sans ml-3 flex-1">
-                  Reward: <Text className="font-bold text-gray-900">₹20 for you and ₹20 for your friend</Text>
+                  Reward: <Text className="font-bold text-gray-900">50 Coins for you and 50 Coins for your friend</Text>
                 </Text>
               </View>
 
@@ -514,7 +506,7 @@ export function ReferralScreen() {
               <View className="flex-row items-center py-2.5">
                 <Coins size={16} color="#b91c1c" />
                 <Text className="text-xs font-medium text-gray-700 font-sans ml-3 flex-1">
-                  Maximum referral limit: <Text className="font-bold text-gray-900">5 friends</Text>
+                  Referral limit: <Text className="font-bold text-gray-900">Unlimited friends</Text>
                 </Text>
               </View>
 
@@ -557,129 +549,6 @@ export function ReferralScreen() {
           />
         </View>
       </ScrollView>
-
-      {/* --- 6. VIEW HISTORY MODAL --- */}
-      <Modal
-        visible={isHistoryModalOpen}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setIsHistoryModalOpen(false)}
-      >
-        <View className="flex-1 bg-black/50 justify-end">
-          <Pressable
-            style={{ position: 'absolute', inset: 0 }}
-            onPress={() => setIsHistoryModalOpen(false)}
-          />
-
-          <View className="bg-white rounded-t-[32px] p-6 max-h-[80%]">
-            {/* Modal Header */}
-            <View className="flex-row justify-between items-center pb-4 border-b border-gray-100 mb-3">
-              <View>
-                <Text className="text-lg font-bold text-gray-900 font-sans">
-                  Referral History
-                </Text>
-                <Text className="text-xs text-gray-500 font-sans">
-                  {invitedCount} Friends Invited • {completedCount} Completed
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setIsHistoryModalOpen(false)}
-                className="h-9 w-9 rounded-full bg-gray-100 items-center justify-center"
-              >
-                <X size={18} color="#4b5563" />
-              </TouchableOpacity>
-            </View>
-
-            {/* List */}
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-              {!data?.friends || data.friends.length === 0 ? (
-                <View className="items-center py-10">
-                  <View className="h-14 w-14 rounded-full bg-rose-50 items-center justify-center mb-2">
-                    <Users size={24} color="#b91c1c" />
-                  </View>
-                  <Text className="text-sm font-bold text-gray-800 font-sans">No friends invited yet</Text>
-                  <Text className="text-xs text-gray-400 font-sans text-center mt-1 px-4">
-                    Share your invite code with friends to see them listed here!
-                  </Text>
-                </View>
-              ) : (
-                data.friends.map((friend, idx) => {
-                  const isLast = idx === data.friends.length - 1;
-                  return (
-                    <View
-                      key={friend.id || idx}
-                      className={`flex-row items-center justify-between py-3.5 ${
-                        !isLast ? 'border-b border-gray-100' : ''
-                      }`}
-                    >
-                      <View className="flex-row items-center flex-1 pr-3">
-                        <View className="h-10 w-10 rounded-full bg-rose-100 items-center justify-center mr-3">
-                          <Text className="text-rose-800 font-bold text-sm font-sans">
-                            {friend.name?.charAt(0).toUpperCase() || 'U'}
-                          </Text>
-                        </View>
-                        <View className="flex-1">
-                          <Text className="text-xs font-bold text-gray-900 font-sans" numberOfLines={1}>
-                            {friend.name}
-                          </Text>
-                          <View className="flex-row items-center mt-0.5">
-                            <Text className="text-[11px] text-gray-500 font-medium font-sans">
-                              {friend.phoneMasked}
-                            </Text>
-                            {friend.createdAt ? (
-                              <>
-                                <Text className="text-gray-300 mx-1.5">•</Text>
-                                <Text className="text-[10px] text-gray-400 font-sans">
-                                  {new Date(friend.createdAt).toLocaleDateString('en-IN', {
-                                    day: 'numeric',
-                                    month: 'short',
-                                  })}
-                                </Text>
-                              </>
-                            ) : null}
-                          </View>
-                        </View>
-                      </View>
-
-                      {/* Status Badges */}
-                      <View>
-                        {friend.status === 'rewarded' ? (
-                          <View className="flex-row items-center bg-green-50 border border-green-200 px-3 py-1 rounded-full">
-                            <CheckCircle2 size={12} color="#16a34a" />
-                            <Text className="text-[11px] font-bold text-green-700 font-sans ml-1">
-                              +₹20 Coins
-                            </Text>
-                          </View>
-                        ) : friend.status === 'under_review' ? (
-                          <View className="flex-row items-center bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-                            <ShieldCheck size={12} color="#2563eb" />
-                            <Text className="text-[11px] font-bold text-blue-700 font-sans ml-1">
-                              In Review
-                            </Text>
-                          </View>
-                        ) : friend.status === 'rejected' || friend.status === 'reversed' ? (
-                          <View className="flex-row items-center bg-gray-100 px-3 py-1 rounded-full">
-                            <Text className="text-[11px] font-medium text-gray-500 font-sans">
-                              Not Eligible
-                            </Text>
-                          </View>
-                        ) : (
-                          <View className="flex-row items-center bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-                            <Clock size={12} color="#d97706" />
-                            <Text className="text-[11px] font-bold text-amber-700 font-sans ml-1">
-                              Waiting Order
-                            </Text>
-                          </View>
-                        )}
-                      </View>
-                    </View>
-                  );
-                })
-              )}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
