@@ -5,7 +5,6 @@ import { usePushNotification } from '@/shared/hooks/usePushNotification';
 import { zodResolver } from '@hookform/resolvers/zod';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { isAvailableAsync, showPhoneNumberHintAsync } from 'expo-phone-number-hint';
 import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -54,6 +53,7 @@ export default function RegisterScreen() {
   const initialCode = (prefillReferralCode || prefillCode || '').trim().toUpperCase();
 
   const [referralInput, setReferralInput] = useState(initialCode);
+  const [showReferralInput, setShowReferralInput] = useState(Boolean(initialCode));
   const [isValidatingReferral, setIsValidatingReferral] = useState(false);
   const [referralStatus, setReferralStatus] = useState<{
     applied: boolean;
@@ -98,8 +98,11 @@ export default function RegisterScreen() {
   };
 
   useEffect(() => {
-    if (initialCode && initialCode.length === 6) {
-      validateReferral(initialCode);
+    if (initialCode) {
+      setShowReferralInput(true);
+      if (initialCode.length === 6) {
+        validateReferral(initialCode);
+      }
     }
   }, [initialCode]);
 
@@ -573,7 +576,7 @@ export default function RegisterScreen() {
                 </View>
 
                 {/* --- REFERRAL CODE (OPTIONAL) --- */}
-                <View className="mt-4">
+                <View className="mt-3">
                   {referralStatus.applied ? (
                     <View className="flex-row items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3">
                       <View className="flex-row items-center flex-1 mr-2">
@@ -585,7 +588,7 @@ export default function RegisterScreen() {
                             Referral Applied: {referralInput.toUpperCase()}
                           </Text>
                           <Text className="text-[11px] text-green-700 font-medium font-sans">
-                            Referred by {referralStatus.referrerName} (+50 Coins on orders ≥ ₹499)
+                            Referred by {referralStatus.referrerName}
                           </Text>
                         </View>
                       </View>
@@ -593,12 +596,24 @@ export default function RegisterScreen() {
                         onPress={() => {
                           setReferralStatus({ applied: false });
                           setReferralInput('');
+                          setShowReferralInput(false);
                         }}
                         className="p-1 rounded-full bg-green-200/50"
                       >
                         <X size={14} color="#15803d" />
                       </TouchableOpacity>
                     </View>
+                  ) : !showReferralInput ? (
+                    <TouchableOpacity
+                      onPress={() => setShowReferralInput(true)}
+                      activeOpacity={0.7}
+                      className="flex-row items-center py-1.5"
+                    >
+                      <Gift size={16} color="#ef4444" />
+                      <Text className="text-xs font-semibold text-[#ef4444] ml-2 font-sans">
+                        Have a referral code?
+                      </Text>
+                    </TouchableOpacity>
                   ) : (
                     <View>
                       <View className="flex-row items-center border border-gray-300 rounded-xl bg-white overflow-hidden h-14">
@@ -607,7 +622,7 @@ export default function RegisterScreen() {
                         </View>
                         <TextInput
                           className="flex-1 px-4 text-base text-gray-900 h-full font-medium uppercase tracking-wider"
-                          placeholder="Referral Code (Optional)"
+                          placeholder="Referral Code"
                           placeholderTextColor="#9ca3af"
                           maxLength={6}
                           autoCapitalize="characters"
@@ -637,40 +652,21 @@ export default function RegisterScreen() {
                               <Text className="text-xs font-bold text-rose-600 font-sans">Apply</Text>
                             )}
                           </TouchableOpacity>
-                        ) : referralInput.length === 0 ? (
+                        ) : (
                           <TouchableOpacity
-                            onPress={async () => {
-                              try {
-                                const clip = await Clipboard.getStringAsync();
-                                if (clip && clip.trim().length === 6) {
-                                  const upper = clip.trim().toUpperCase().replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/g, '');
-                                  if (upper.length === 6) {
-                                    setReferralInput(upper);
-                                    validateReferral(upper);
-                                  } else {
-                                    toast.info('Clipboard code contains invalid characters');
-                                  }
-                                } else if (clip) {
-                                  toast.info('Clipboard does not contain a 6-character code');
-                                } else {
-                                  toast.info('Clipboard is empty');
-                                }
-                              } catch (e) {
-                                console.log('Paste error:', e);
-                              }
+                            onPress={() => {
+                              setShowReferralInput(false);
+                              setReferralInput('');
+                              setReferralStatus({ applied: false });
                             }}
-                            className="px-3.5 h-full justify-center bg-gray-50 border-l border-gray-200"
+                            className="px-3.5 h-full justify-center"
                           >
-                            <Text className="text-xs font-bold text-gray-500 font-sans">Paste</Text>
+                            <X size={16} color="#9ca3af" />
                           </TouchableOpacity>
-                        ) : null}
+                        )}
                       </View>
-                      {referralStatus.error ? (
+                      {referralStatus.error && (
                         <Text className="text-red-500 text-xs mt-1 px-1 font-sans">{referralStatus.error}</Text>
-                      ) : (
-                        <Text className="text-gray-400 text-[11px] mt-1 px-1 font-sans">
-                          Have a referral code from a friend? Enter it here.
-                        </Text>
                       )}
                     </View>
                   )}
@@ -679,7 +675,7 @@ export default function RegisterScreen() {
                 <TouchableOpacity
                   onPress={handleSubmit(onRegisterSubmit)}
                   disabled={isLoading || !nameValue || phoneValue.length !== 10}
-                  className="h-14 w-full bg-[#ef4444] items-center justify-center rounded-xl mt-8"
+                  className="h-14 w-full bg-[#ef4444] items-center justify-center rounded-xl mt-5"
                 >
                   {isLoading ? (
                     <ActivityIndicator color="#fff" />
@@ -777,6 +773,6 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.2)' },
   bottomSheet: { position: 'absolute', left: 0, right: 0, backgroundColor: '#ffffff', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 24, paddingTop: 32, paddingBottom: Platform.OS === 'ios' ? 40 : 24, maxHeight: '80%' },
   scrollContent: { flexGrow: 1 },
-  detailsStepContainer: { flex: 1, justifyContent: 'space-between' },
-  signinContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 100 },
+  detailsStepContainer: { flex: 1 },
+  signinContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 24, paddingBottom: 8 },
 });
