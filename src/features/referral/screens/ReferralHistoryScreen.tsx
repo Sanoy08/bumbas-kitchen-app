@@ -1,37 +1,36 @@
 // src/features/referral/screens/ReferralHistoryScreen.tsx
 
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-  Share,
-  Platform,
-  BackHandler,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useAuthStore } from '@/shared/store/authStore';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import {
   ArrowLeft,
-  Users,
   CheckCircle2,
   Clock,
-  ShieldCheck,
-  Wallet,
-  Share2,
   Gift,
   Info,
+  Share2,
+  ShieldCheck,
   Sparkles,
+  Users,
+  Wallet,
 } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  BackHandler,
+  RefreshControl,
+  ScrollView,
+  Share,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
-import { useAuthStore } from '@/shared/store/authStore';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 type ReferredFriend = {
   id: string;
@@ -127,7 +126,7 @@ export function ReferralHistoryScreen() {
   const handleShareInvite = async () => {
     try {
       const code = data?.referralCode || (user as any)?.referralCode || '';
-      const link = `https://www.bumbaskitchen.app/refer?code=${code}`;
+      const link = `https://www.bumbaskitchen.me/refer?code=${code}`;
       const message = `Hey! Order delicious food from Bumba's Kitchen! 🍲 Use my referral code *${code}* during signup and get 50 Coins in your wallet on orders over ₹499! Download here: ${link}`;
 
       await Share.share({
@@ -287,7 +286,7 @@ export function ReferralHistoryScreen() {
         <View style={{ flexDirection: 'row', backgroundColor: '#F3F4F6', padding: 4, borderRadius: 16, marginBottom: 16 }}>
           <TouchableOpacity
             onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
+              Haptics.selectionAsync().catch(() => { });
               setActiveTab('all');
             }}
             activeOpacity={0.7}
@@ -316,7 +315,7 @@ export function ReferralHistoryScreen() {
 
           <TouchableOpacity
             onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
+              Haptics.selectionAsync().catch(() => { });
               setActiveTab('completed');
             }}
             activeOpacity={0.7}
@@ -345,7 +344,7 @@ export function ReferralHistoryScreen() {
 
           <TouchableOpacity
             onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
+              Haptics.selectionAsync().catch(() => { });
               setActiveTab('pending');
             }}
             activeOpacity={0.7}
@@ -398,15 +397,15 @@ export function ReferralHistoryScreen() {
               {activeTab === 'all'
                 ? 'No Friends Invited Yet'
                 : activeTab === 'completed'
-                ? 'No Completed Referrals'
-                : 'No Pending Referrals'}
+                  ? 'No Completed Referrals'
+                  : 'No Pending Referrals'}
             </Text>
             <Text style={{ fontSize: 12, color: '#6B7280', textAlign: 'center', marginTop: 6, marginBottom: 24, paddingHorizontal: 16, lineHeight: 18 }}>
               {activeTab === 'all'
                 ? 'Share your referral code with your friends and earn 50 Coins once their total orders reach ₹499+!'
                 : activeTab === 'completed'
-                ? 'Once your referred friends complete orders of ₹499+, they will appear here.'
-                : 'All your invited friends have completed their orders!'}
+                  ? 'Once your referred friends complete orders of ₹499+, they will appear here.'
+                  : 'All your invited friends have completed their orders!'}
             </Text>
 
             {data?.canInviteMore && (
@@ -458,10 +457,10 @@ export function ReferralHistoryScreen() {
 
               const formattedDate = friend.createdAt
                 ? new Date(friend.createdAt).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })
                 : null;
 
               return (
@@ -607,10 +606,10 @@ export function ReferralHistoryScreen() {
                             {isRewarded
                               ? '2. ₹499+ Done'
                               : isUnderReview
-                              ? '2. In Review'
-                              : friend.cumulativeSpent && friend.cumulativeSpent > 0
-                              ? `2. ₹${friend.cumulativeSpent}/₹499`
-                              : '2. ₹499+ Orders'}
+                                ? '2. In Review'
+                                : friend.cumulativeSpent && friend.cumulativeSpent > 0
+                                  ? `2. ₹${friend.cumulativeSpent}/₹499`
+                                  : '2. ₹499+ Orders'}
                           </Text>
                         </View>
 
@@ -685,10 +684,10 @@ export function ReferralHistoryScreen() {
                           {isRewarded
                             ? `Completed • Total orders of ₹${friend.cumulativeSpent || friend.qualifyingOrderAmount || 499} delivered, 50 Coins credited!`
                             : isUnderReview
-                            ? 'Order placed! Waiting for delivery confirmation.'
-                            : friend.cumulativeSpent && friend.cumulativeSpent > 0
-                            ? `Pending • Ordered ₹${friend.cumulativeSpent} / ₹499 (₹${Math.max(0, 499 - friend.cumulativeSpent)} more needed for 50 Coins)`
-                            : 'Pending: Friend needs orders totaling min ₹499'}
+                              ? 'Order placed! Waiting for delivery confirmation.'
+                              : friend.cumulativeSpent && friend.cumulativeSpent > 0
+                                ? `Pending • Ordered ₹${friend.cumulativeSpent} / ₹499 (₹${Math.max(0, 499 - friend.cumulativeSpent)} more needed for 50 Coins)`
+                                : 'Pending: Friend needs orders totaling min ₹499'}
                         </Text>
                       </View>
                     </View>

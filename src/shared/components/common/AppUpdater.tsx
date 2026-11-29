@@ -34,7 +34,7 @@ export function AppUpdater({ isSplashHidden: propSplashHidden }: AppUpdaterProps
       try {
         const currentVersion = Application.nativeApplicationVersion || '1.0.0';
 
-        const res = await fetch(`https://www.bumbaskitchen.app/api/app-version?t=${new Date().getTime()}`);
+        const res = await fetch(`https://www.bumbaskitchen.me/api/app-version?t=${new Date().getTime()}`);
         const data = await res.json();
 
         if (data.success) {

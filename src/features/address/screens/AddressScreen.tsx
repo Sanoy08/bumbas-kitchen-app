@@ -14,16 +14,16 @@ if (Platform.OS === 'android') {
   }
 }
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useAlert } from '@/shared/components/ui';
 import { useAuthStore } from '@/shared/store/authStore';
 import { useTabBarStore } from '@/shared/store/tabBarStore';
-import { cleanAddress, formatPrice } from '@/shared/utils/utils';
+import { cleanAddress } from '@/shared/utils/utils';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 const PRESET_LABELS = ["Home", "Work", "Office", "Other"];
 
 function useDebounce<T>(value: T, delay: number): T {
@@ -165,7 +165,7 @@ export function AddressScreen() {
   const [hasLocationError, setHasLocationError] = useState(false);
 
   const locationCache = useRef<Record<string, { addressStr: string, distanceText: string, distanceValue: number, timestamp: number }>>({});
-  
+
   useEffect(() => {
     const loadCache = async () => {
       try {
@@ -175,13 +175,13 @@ export function AddressScreen() {
           const now = Date.now();
           const thirtyDays = 30 * 24 * 60 * 60 * 1000;
           const validCache: Record<string, { addressStr: string, distanceText: string, distanceValue: number, timestamp: number }> = {};
-          
+
           Object.keys(parsed).forEach(key => {
             if (now - parsed[key].timestamp < thirtyDays) {
               validCache[key] = parsed[key];
             }
           });
-          
+
           locationCache.current = validCache;
           AsyncStorage.setItem('bumbas_location_cache', JSON.stringify(validCache));
         }
@@ -369,7 +369,7 @@ export function AddressScreen() {
 
       if (locationCache.current[cacheKey] && !addressStr) {
         const cached = locationCache.current[cacheKey];
-        
+
         // Recalculate fee dynamically
         const distKm = cached.distanceValue / 1000;
         let fee = 0;
@@ -406,7 +406,7 @@ export function AddressScreen() {
         const fee = 0; // Delivery fee always 0 — admin handles manually
 
         setFormData(prev => ({ ...prev, coordinates: { lat, lng }, address: addressStr as string, distanceText: data.distanceText, distanceKm: parseFloat(distKm.toFixed(2)), deliveryFee: fee }));
-        
+
         locationCache.current[cacheKey] = {
           addressStr: addressStr as string, distanceText: data.distanceText, distanceValue: data.distanceValue, timestamp: Date.now()
         };

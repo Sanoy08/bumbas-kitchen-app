@@ -1,11 +1,11 @@
 // src/app/(auth)/register.tsx
 import { useAlert } from '@/shared/components/ui/CustomAlert';
-import { useAuthStore } from '@/shared/store/authStore';
 import { usePushNotification } from '@/shared/hooks/usePushNotification';
+import { useAuthStore } from '@/shared/store/authStore';
 import { zodResolver } from '@hookform/resolvers/zod';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Location from 'expo-location';
 import { Image } from 'expo-image';
+import * as Location from 'expo-location';
 import { isAvailableAsync, showPhoneNumberHintAsync } from 'expo-phone-number-hint';
 import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight, Check, Gift, RefreshCw, ShieldAlert, User, X } from 'lucide-react-native';
@@ -17,14 +17,14 @@ import {
   DeviceEventEmitter,
   Dimensions,
   Keyboard,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
-  Linking
+  View
 } from 'react-native';
 import RNOtpVerify from 'react-native-otp-verify'; // ★ Auto OTP Package
 import { toast } from 'sonner-native';
@@ -37,7 +37,7 @@ const registerSchema = z.object({
   phone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid Indian Mobile Number'),
 });
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 const { width: screenWidth } = Dimensions.get('window');
 
 export default function RegisterScreen() {
@@ -331,7 +331,7 @@ export default function RegisterScreen() {
         }
         return; // BLOCK REGISTRATION
       }
-      
+
       let location = await Location.getCurrentPositionAsync({});
       locationToSave = { lat: location.coords.latitude, lng: location.coords.longitude };
     } catch (err) {
@@ -357,12 +357,12 @@ export default function RegisterScreen() {
       });
       const data = await res.json();
       if (data.success) {
-        
+
         // Save the location silently since we already got it
         try {
           await fetch(`${API_URL}/user/login-address`, {
             method: 'PATCH',
-            headers: { 
+            headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${data.token}`
             },
@@ -377,7 +377,7 @@ export default function RegisterScreen() {
 
         try {
           await subscribeToPush();
-        } catch (e) {}
+        } catch (e) { }
 
         router.replace('/');
       } else {
@@ -424,7 +424,7 @@ export default function RegisterScreen() {
         body: JSON.stringify({ phone: data.phone, checkOnly: true }),
       });
       const checkData = await checkRes.json();
-      
+
       if (checkData.success && checkData.exists) {
         setIsLoading(false);
         showAlert({

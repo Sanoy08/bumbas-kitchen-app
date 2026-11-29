@@ -1,7 +1,7 @@
 // src/app/(auth)/login.tsx
 import { useAlert } from '@/shared/components/ui/CustomAlert';
-import { useAuthStore } from '@/shared/store/authStore';
 import { usePushNotification } from '@/shared/hooks/usePushNotification';
+import { useAuthStore } from '@/shared/store/authStore';
 import { zodResolver } from '@hookform/resolvers/zod';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
@@ -32,7 +32,7 @@ const phoneSchema = z.object({
   phone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid Indian Mobile Number'),
 });
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 const { width: screenWidth } = Dimensions.get('window');
 
 export default function LoginScreen() {
@@ -242,11 +242,11 @@ export default function LoginScreen() {
       if (data.success) {
         await login(data.user, data.token);
         toast.success("Welcome back! 🎉");
-        
+
         // Ask for push notification permission during login
         try {
-          await subscribeToPush(); 
-        } catch (e) {}
+          await subscribeToPush();
+        } catch (e) { }
 
         router.replace('/(shop)');
       } else {

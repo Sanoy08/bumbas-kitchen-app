@@ -5,10 +5,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { FlashList } from '@shopify/flash-list';
-import { BackHandler, DeviceEventEmitter, Dimensions, Platform, RefreshControl, Text, UIManager, View, Pressable } from 'react-native';
 import { Image } from 'expo-image';
+import { BackHandler, DeviceEventEmitter, Dimensions, Platform, Pressable, RefreshControl, Text, UIManager, View } from 'react-native';
 import Animated, {
-  Easing,
   Extrapolation,
   interpolate,
   runOnJS,
@@ -19,7 +18,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withTiming,
+  withTiming
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
@@ -36,9 +35,9 @@ import { OrderCancelledModal, useAlert } from '@/shared/components/ui';
 import { useAuthStore } from '@/shared/store/authStore';
 import { useCartStore } from '@/shared/store/cartStore';
 import { useNotificationStore } from '@/shared/store/notificationStore';
-import { isAdminNotification } from '@/shared/utils/notificationRouter';
 import { useSessionStore } from '@/shared/store/sessionStore';
 import { useTabBarStore } from '@/shared/store/tabBarStore';
+import { isAdminNotification } from '@/shared/utils/notificationRouter';
 
 import { VoiceSearchModal } from '@/shared/components/search/VoiceSearchModal';
 import {
@@ -57,7 +56,7 @@ import {
 } from '../components';
 
 const { width: windowWidth } = Dimensions.get('window');
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 const PRODUCTS_PER_PAGE = 10;
 const CARD_MARGIN = 6; // 6px margin on each side = 12px gap between items
 const CARD_WIDTH = (windowWidth / 2) - (CARD_MARGIN * 2);
@@ -227,10 +226,10 @@ export function HomeScreen() {
       // Give React enough time to render Skeletons and remove Bestsellers without blocking UI thread
       setTimeout(() => {
         const targetYPos = Math.max(0, targetY);
-        
+
         // Use native smooth scrolling instead of Reanimated tick for better performance
         scrollViewRef.current?.scrollToOffset({ offset: targetYPos, animated: true });
-        
+
         setTimeout(() => {
           finalizeGridMode(newCategory, newFilter);
         }, 350); // wait for native scroll animation to complete
@@ -269,7 +268,7 @@ export function HomeScreen() {
 
         // Smooth native scroll to the top
         scrollViewRef.current?.scrollToOffset({ offset: 0, animated: true });
-        
+
         setTimeout(() => {
           setIsSwitchingCategory(false);
         }, 350);
@@ -764,19 +763,19 @@ export function HomeScreen() {
           <FeaturesSection />
           <MiddleSlider slides={homeData.sliderImages} />
           {homeData.megaCampaign && homeData.megaCampaign.isActive && homeData.megaCampaign.homeBannerImage && (
-              <Pressable 
-                onPress={() => router.push({ pathname: '/mega-campaign', params: { data: JSON.stringify(homeData.megaCampaign) }})}
-                className="w-full px-4 mb-4 mt-2"
-              >
-                <Image 
-                  source={{ uri: homeData.megaCampaign.homeBannerImage }}
-                  style={{ width: '100%', height: 180, borderRadius: 16 }}
-                  contentFit="cover"
-                  transition={200}
-                />
-              </Pressable>
-            )}
-            <DailySpecialSection products={dailySpecials} />
+            <Pressable
+              onPress={() => router.push({ pathname: '/mega-campaign', params: { data: JSON.stringify(homeData.megaCampaign) } })}
+              className="w-full px-4 mb-4 mt-2"
+            >
+              <Image
+                source={{ uri: homeData.megaCampaign.homeBannerImage }}
+                style={{ width: '100%', height: 180, borderRadius: 16 }}
+                contentFit="cover"
+                transition={200}
+              />
+            </Pressable>
+          )}
+          <DailySpecialSection products={dailySpecials} />
         </>
       )}
       <View

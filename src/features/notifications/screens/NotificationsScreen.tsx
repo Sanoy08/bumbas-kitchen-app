@@ -1,15 +1,15 @@
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Bell, BellRing, Clock, Gift, ShoppingBag, Wallet, Trash2, ChevronRight } from 'lucide-react-native';
-import LottieView from 'lottie-react-native';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Switch, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAlert } from '@/shared/components/ui';
 import { useAuthStore } from '@/shared/store/authStore';
 import { useNotificationStore } from '@/shared/store/notificationStore';
-import { useAlert } from '@/shared/components/ui';
-import * as Notifications from 'expo-notifications';
 import { handleNotificationNavigation, isAdminNotification } from '@/shared/utils/notificationRouter';
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+import * as Notifications from 'expo-notifications';
+import { useRouter } from 'expo-router';
+import LottieView from 'lottie-react-native';
+import { ArrowLeft, Bell, BellRing, ChevronRight, Clock, Gift, ShoppingBag, Trash2, Wallet } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 interface NotificationItem {
   _id: string;
@@ -27,7 +27,7 @@ export default function NotificationsScreen() {
   const { user } = useAuthStore();
   const { setHasUnread } = useNotificationStore();
   const { showAlert } = useAlert();
-  
+
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -67,24 +67,24 @@ export default function NotificationsScreen() {
       setIsLoading(false);
       return;
     }
-    
+
     if (showRefresh) setIsRefreshing(true);
-    
+
     try {
       // Note: We removed auto-mark from the backend API.
       const res = await fetch(`${API_URL}/notifications/history`);
       const data = await res.json();
-      
+
       if (data.success) {
         const fetchedNotifs = data.notifications || [];
-        
+
         // Filter out admin notifications in customer app
         const customerOnly = fetchedNotifs.filter((n: any) => !isAdminNotification(n));
         setNotifications(customerOnly.map((n: NotificationItem) => ({ ...n, isRead: true })));
-        
+
         // Auto mark all as read silently on page enter
         if (customerOnly.some((n: NotificationItem) => !n.isRead)) {
-          fetch(`${API_URL}/notifications/mark-read`, { method: 'PATCH' }).catch(() => {});
+          fetch(`${API_URL}/notifications/mark-read`, { method: 'PATCH' }).catch(() => { });
         }
         setHasUnread(false);
       }
@@ -106,14 +106,14 @@ export default function NotificationsScreen() {
     if (isNaN(date.getTime())) return '';
 
     const now = new Date();
-    const isToday = 
+    const isToday =
       date.getDate() === now.getDate() &&
       date.getMonth() === now.getMonth() &&
       date.getFullYear() === now.getFullYear();
 
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    const isYesterday = 
+    const isYesterday =
       date.getDate() === yesterday.getDate() &&
       date.getMonth() === yesterday.getMonth() &&
       date.getFullYear() === yesterday.getFullYear();
@@ -140,7 +140,7 @@ export default function NotificationsScreen() {
       confirmButtonStyle: 'destructive',
       onConfirm: async () => {
         try {
-          const res = await fetch(`${API_URL}/notifications/delete`, { 
+          const res = await fetch(`${API_URL}/notifications/delete`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ clearAll: true })
@@ -216,17 +216,17 @@ export default function NotificationsScreen() {
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       <View className="flex-1 bg-gray-50">
         {/* Header */}
-      <View className="flex-row items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
-        <View className="flex-row items-center">
-          <TouchableOpacity 
-            onPress={() => router.back()} 
-            className="h-10 w-10 items-center justify-center rounded-full bg-gray-50 mr-2"
-          >
-            <ArrowLeft size={22} color="#111827" />
-          </TouchableOpacity>
-          <Text className="text-lg font-bold text-gray-900 font-sans">Notifications</Text>
-        </View>
-        
+        <View className="flex-row items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              onPress={() => router.back()}
+              className="h-10 w-10 items-center justify-center rounded-full bg-gray-50 mr-2"
+            >
+              <ArrowLeft size={22} color="#111827" />
+            </TouchableOpacity>
+            <Text className="text-lg font-bold text-gray-900 font-sans">Notifications</Text>
+          </View>
+
           <View className="flex-row items-center gap-2">
             <Switch
               value={notifEnabled}
@@ -240,60 +240,60 @@ export default function NotificationsScreen() {
               </TouchableOpacity>
             )}
           </View>
-      </View>
+        </View>
 
-      {/* Content */}
-      {isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#e11d48" />
-        </View>
-      ) : !user ? (
-        <View className="flex-1 items-center justify-center px-6">
-          <View className="h-24 w-24 bg-red-50 rounded-full items-center justify-center mb-6">
-            <Bell size={40} color="#e11d48" />
+        {/* Content */}
+        {isLoading ? (
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" color="#e11d48" />
           </View>
-          <Text className="text-xl font-bold text-gray-900 font-sans mb-2 text-center">Login Required</Text>
-          <Text className="text-gray-500 font-sans text-center mb-6 leading-relaxed">
-            Please log in to view your notifications and stay updated with your orders.
-          </Text>
-          <TouchableOpacity 
-            onPress={() => router.push('/(auth)/login')}
-            className="w-full bg-primary h-14 rounded-2xl items-center justify-center"
-          >
-            <Text className="text-white font-bold text-lg font-sans">Login Now</Text>
-          </TouchableOpacity>
-        </View>
-      ) : notifications.length === 0 ? (
-        <View className="flex-1 items-center justify-center px-8 -mt-24">
-          <LottieView
-            source={require('../../../../assets/animations/No-Item-Found.json')}
-            autoPlay
-            loop
-            style={{ width: 350, height: 350 }}
-            resizeMode="contain"
-          />
-          <Text className="text-2xl font-extrabold text-gray-900 font-sans mt-2 mb-3 text-center">All caught up!</Text>
-          <Text className="text-gray-500 font-sans text-center leading-relaxed text-[15px]">
-            You don't have any notifications right now. When you get updates on your orders or special offers, you'll find them here.
-          </Text>
-        </View>
-      ) : (
-        <FlatList
-          data={notifications}
-          renderItem={renderItem}
-          keyExtractor={(item) => item._id}
-          contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={() => fetchNotifications(true)}
-              tintColor="#e11d48"
-              colors={['#e11d48']}
+        ) : !user ? (
+          <View className="flex-1 items-center justify-center px-6">
+            <View className="h-24 w-24 bg-red-50 rounded-full items-center justify-center mb-6">
+              <Bell size={40} color="#e11d48" />
+            </View>
+            <Text className="text-xl font-bold text-gray-900 font-sans mb-2 text-center">Login Required</Text>
+            <Text className="text-gray-500 font-sans text-center mb-6 leading-relaxed">
+              Please log in to view your notifications and stay updated with your orders.
+            </Text>
+            <TouchableOpacity
+              onPress={() => router.push('/(auth)/login')}
+              className="w-full bg-primary h-14 rounded-2xl items-center justify-center"
+            >
+              <Text className="text-white font-bold text-lg font-sans">Login Now</Text>
+            </TouchableOpacity>
+          </View>
+        ) : notifications.length === 0 ? (
+          <View className="flex-1 items-center justify-center px-8 -mt-24">
+            <LottieView
+              source={require('../../../../assets/animations/No-Item-Found.json')}
+              autoPlay
+              loop
+              style={{ width: 350, height: 350 }}
+              resizeMode="contain"
             />
-          }
-        />
-      )}
+            <Text className="text-2xl font-extrabold text-gray-900 font-sans mt-2 mb-3 text-center">All caught up!</Text>
+            <Text className="text-gray-500 font-sans text-center leading-relaxed text-[15px]">
+              You don't have any notifications right now. When you get updates on your orders or special offers, you'll find them here.
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={notifications}
+            renderItem={renderItem}
+            keyExtractor={(item) => item._id}
+            contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={() => fetchNotifications(true)}
+                tintColor="#e11d48"
+                colors={['#e11d48']}
+              />
+            }
+          />
+        )}
       </View>
     </SafeAreaView>
   );

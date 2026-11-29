@@ -1,7 +1,7 @@
 // src/hooks/usePushNotification.ts
 
-import { useNotificationStore } from '@/shared/store/notificationStore';
 import { useAuthStore } from '@/shared/store/authStore';
+import { useNotificationStore } from '@/shared/store/notificationStore';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { toast } from 'sonner-native';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 let globalSyncedToken: string | null = null;
 let isSubscribing = false;
@@ -98,7 +98,7 @@ export const usePushNotification = () => {
 
       if (globalSyncedToken === token) return;
       if (isSubscribing) return;
-      
+
       isSubscribing = true;
       const currentAppId = 'com.bumbaskitchen.app';
 
@@ -127,7 +127,7 @@ export const usePushNotification = () => {
         name: 'User Alerts',
         description: 'General notifications for users',
         importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern:[0, 250, 250, 250],
+        vibrationPattern: [0, 250, 250, 250],
         lightColor: '#f97316',
       });
     }
@@ -192,7 +192,7 @@ export const usePushNotification = () => {
         }
       );
     }
-    
+
     // We intentionally do not remove these listeners on unmount since they are meant to be global app listeners.
   }, [user?.id]);
 

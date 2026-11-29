@@ -47,7 +47,7 @@ import { useAlert } from '@/shared/components/ui'; // ★ Custom Alert import
 import { useAuthStore } from '@/shared/store/authStore';
 import { CustomCalendarModal } from '@/shared/components/common';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 // --- Reusable Menu Item Component ---
 const MenuItem = ({ icon: Icon, title, subtitle, onPress, isDestructive = false }: any) => (

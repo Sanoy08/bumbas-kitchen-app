@@ -7,7 +7,7 @@ import { toast } from 'sonner-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 const CouponCard = ({ coupon }: { coupon: any }) => {
   const code = coupon.code || coupon.Code || 'BUMBA10';

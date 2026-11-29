@@ -1,54 +1,46 @@
 // src/app/(shop)/menus/[slug].tsx
 
+import { ShimmerSkeleton } from '@/shared/components/ui/ShimmerSkeleton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import LottieView from 'lottie-react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import LottieView from 'lottie-react-native';
 import {
   ArrowLeft,
+  ArrowRight,
   Ban,
-  CheckCircle2,
-  Heart,
   Info,
   Minus,
   Plus,
+  Share as ShareIcon,
   ShoppingCart,
-  Star,
-  ArrowRight,
-  Share as ShareIcon
+  Star
 } from 'lucide-react-native';
-import React, { useEffect, useRef, useState } from 'react';
-import { ShimmerSkeleton } from '@/shared/components/ui/ShimmerSkeleton';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Animated,
   DeviceEventEmitter,
   Dimensions,
   Easing,
-  findNodeHandle,
-  FlatList,
-  Modal,
   Platform,
   ScrollView,
   Share,
-  StyleSheet,
   Text,
   TouchableOpacity,
-  UIManager,
-  View,
+  View
 } from 'react-native';
+import { Extrapolation, interpolate, default as Reanimated, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { default as Reanimated, Extrapolation, interpolate, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing as REasing, cancelAnimation, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 
 import { ProductCard } from '@/shared/components/shop/ProductCard';
+import { useCartStore } from '@/shared/store/cartStore';
 import { optimizeImageUrl } from '@/shared/utils/imageUtils';
 import { formatPrice, isSameDish } from '@/shared/utils/utils';
-import { useCartStore } from '@/shared/store/cartStore';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 const LOTTIE_PLACEHOLDER = require('@/assets/animations/Image-Loading.json');
 const CART_ANIMATION = require('@/assets/animations/details-Cart.json');
@@ -60,7 +52,7 @@ const AnimatedDot = ({ index, progressValue, count }: { index: number; progressV
     if (dist > count / 2) {
       dist = count - dist; // wrap around
     }
-    
+
     const width = interpolate(dist, [0, 1], [20, 6], Extrapolation.CLAMP);
     const opacity = interpolate(dist, [0, 1], [1, 0.4], Extrapolation.CLAMP);
 
@@ -106,7 +98,7 @@ const ProductSkeleton = () => {
   return (
     <View className="flex-1 bg-white">
       {/* Header Skeleton */}
-      <View 
+      <View
         className="absolute top-0 left-0 right-0 z-50 flex-row justify-between items-center px-4 pb-2.5"
         style={{ paddingTop: insets.top + 10 }}
       >
@@ -176,7 +168,7 @@ export function ProductDetailsScreen() {
 
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  
+
   const items = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -220,7 +212,7 @@ export function ProductDetailsScreen() {
 
   // Cart Animation Ref
   const cartAnimRef = useRef<LottieView>(null);
-  
+
   // Favorite Animation Ref
   const favAnimRef = useRef<LottieView>(null);
 
@@ -294,9 +286,9 @@ export function ProductDetailsScreen() {
             });
 
             if (isSpecialParam && specialMatch) {
-              const masterProduct = regularMatch || allProducts.find((p: any) => 
-                p.id === specialMatch.dishId || 
-                p.id === specialMatch.id || 
+              const masterProduct = regularMatch || allProducts.find((p: any) =>
+                p.id === specialMatch.dishId ||
+                p.id === specialMatch.id ||
                 cleanSlug(p.name) === cleanSlug(specialMatch.name || specialMatch.dishName)
               );
               foundProduct = {
@@ -434,7 +426,7 @@ export function ProductDetailsScreen() {
         price: product.price,
       });
       toast.success('Added to favorites! ❤️');
-      
+
       // Play heart animation to the end
       favAnimRef.current?.reset();
       favAnimRef.current?.play();
@@ -458,7 +450,7 @@ export function ProductDetailsScreen() {
     if (!product) return;
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      const shareUrl = `https://www.bumbaskitchen.app/menus/${product.slug}`;
+      const shareUrl = `https://www.bumbaskitchen.me/menus/${product.slug}`;
       const message = `😋 Check out *${product.name}* on Bumba's Kitchen!\nPrice: ${formatPrice(product.price)}\n\nOrder now on the app or web:\n${shareUrl}`;
 
       await Share.share({
@@ -474,7 +466,7 @@ export function ProductDetailsScreen() {
   // --- Handle Add to Cart with Haptic ---
   const handleAddToCart = () => {
     if (!product) return;
-    
+
     addItem(product, quantity, false);
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -535,7 +527,7 @@ export function ProductDetailsScreen() {
     const absoluteCartY = outerY.current + inlineCartY.current;
     if (absoluteCartY > 0) {
       const cartTop = absoluteCartY;
-      
+
       // The header exactly takes (insets.top + 60) pixels at the top.
       const headerHeight = insets.top + 60;
       const effectiveScreenTop = offsetY + headerHeight;
@@ -544,7 +536,7 @@ export function ProductDetailsScreen() {
       // The user wants it to trigger as soon as it TOUCHES the header (cartTop < effectiveScreenTop)
       // or if it goes completely below the screen (cartTop > screenBottom)
       const isCartOutOfView = cartTop < effectiveScreenTop || cartTop > screenBottom;
-      
+
       if (isCartOutOfView && !showBottomBar) {
         setShowBottomBar(true);
         Animated.parallel([
@@ -668,7 +660,7 @@ export function ProductDetailsScreen() {
   const displayedDescription = showFullDesc
     ? cleanDescriptionText
     : cleanDescriptionText.substring(0, DESC_LIMIT) +
-      (isLongDescription ? '...' : '');
+    (isLongDescription ? '...' : '');
 
   // --- Render Item for FlatList ---
   // (Not used directly, FlatList uses inline renderItem, but kept for reference if needed elsewhere)
@@ -745,17 +737,17 @@ export function ProductDetailsScreen() {
         />
 
         {/* Title */}
-        <Animated.View 
-          style={{ 
-            position: 'absolute', 
-            left: 60, 
+        <Animated.View
+          style={{
+            position: 'absolute',
+            left: 60,
             right: 96,
             bottom: 10, // aligns with paddingBottom
             height: 40, // aligns with icon height
             justifyContent: 'center',
             alignItems: 'center',
-            opacity: headerOpacity 
-          }} 
+            opacity: headerOpacity
+          }}
           pointerEvents="none"
         >
           <Text className="text-lg font-bold text-gray-900 font-sans text-center" numberOfLines={1}>
@@ -770,7 +762,7 @@ export function ProductDetailsScreen() {
         >
           <ArrowLeft size={22} color="#374151" />
         </TouchableOpacity>
-        
+
         <View className="flex-row gap-2 items-center">
           <TouchableOpacity
             onPress={() => router.push('/(shop)/cart')}
@@ -779,11 +771,11 @@ export function ProductDetailsScreen() {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <LottieView
-               ref={cartAnimRef}
-               source={CART_ANIMATION}
-               autoPlay={false}
-               loop={false}
-               style={{ width: 34, height: 34 }}
+              ref={cartAnimRef}
+              source={CART_ANIMATION}
+              autoPlay={false}
+              loop={false}
+              style={{ width: 34, height: 34 }}
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -862,8 +854,8 @@ export function ProductDetailsScreen() {
               );
 
               const zIndex = Math.round(interpolate(
-                value, 
-                [-1, 0, 1], 
+                value,
+                [-1, 0, 1],
                 [0, 1, 2],
                 Extrapolation.CLAMP
               ));
@@ -884,12 +876,12 @@ export function ProductDetailsScreen() {
             renderItem={({ item }: { item: any }) => (
               <View style={{ width: screenWidth, height: screenWidth, overflow: 'hidden' }}>
                 {item.isPlaceholder ? (
-                    <LottieView
-                      source={LOTTIE_PLACEHOLDER}
-                      autoPlay
-                      loop
-                      style={{ width: '100%', height: '100%' }}
-                    />
+                  <LottieView
+                    source={LOTTIE_PLACEHOLDER}
+                    autoPlay
+                    loop
+                    style={{ width: '100%', height: '100%' }}
+                  />
                 ) : (
                   <ImageWithLottie
                     uri={optimizeImageUrl(item.url)}
@@ -917,27 +909,23 @@ export function ProductDetailsScreen() {
           {/* Tags & Rating */}
           <View className="flex-row items-center justify-between mb-3">
             <View
-              className={`flex-row items-center px-2 py-1 rounded border ${
-                isNonVeg
-                  ? 'border-red-200 bg-red-50'
-                  : 'border-green-200 bg-green-50'
-              }`}
+              className={`flex-row items-center px-2 py-1 rounded border ${isNonVeg
+                ? 'border-red-200 bg-red-50'
+                : 'border-green-200 bg-green-50'
+                }`}
             >
               <View
-                className={`w-3 h-3 border flex items-center justify-center mr-1.5 ${
-                  isNonVeg ? 'border-red-600' : 'border-green-600'
-                }`}
+                className={`w-3 h-3 border flex items-center justify-center mr-1.5 ${isNonVeg ? 'border-red-600' : 'border-green-600'
+                  }`}
               >
                 <View
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isNonVeg ? 'bg-red-600' : 'bg-green-600'
-                  }`}
+                  className={`w-1.5 h-1.5 rounded-full ${isNonVeg ? 'bg-red-600' : 'bg-green-600'
+                    }`}
                 />
               </View>
               <Text
-                className={`text-[10px] font-bold uppercase tracking-wider font-sans ${
-                  isNonVeg ? 'text-red-700' : 'text-green-700'
-                }`}
+                className={`text-[10px] font-bold uppercase tracking-wider font-sans ${isNonVeg ? 'text-red-700' : 'text-green-700'
+                  }`}
               >
                 {isNonVeg ? 'Non-Veg' : 'Veg'}
               </Text>
@@ -993,7 +981,7 @@ export function ProductDetailsScreen() {
                         if (!isNaN(d.getTime())) {
                           return `Special for ${format(d, 'do MMMM')}`;
                         }
-                      } catch {}
+                      } catch { }
                     }
                     return "Today's Special";
                   })()}
@@ -1159,7 +1147,7 @@ export function ProductDetailsScreen() {
                     const parts = hl.split(':');
                     const key = hasColon ? parts[0]?.trim() || '' : hl.trim();
                     const val = hasColon ? parts.slice(1).join(':').trim() : '';
-                    
+
                     return (
                       <View key={idx} className="flex-row items-start pr-2">
                         <View className="mt-1.5 mr-2.5 h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />

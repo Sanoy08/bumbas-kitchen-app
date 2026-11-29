@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bumba's Kitchen",
     "slug": "bumbas-kitchen-app",
-    "version": "1.0.13",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/images/app-logo.png",
     "scheme": "bumbaskitchenapp",
@@ -19,8 +19,8 @@
     "ios": {
       "icon": "./assets/images/app-logo.png",
       "associatedDomains": [
-        "applinks:www.bumbaskitchen.app",
-        "applinks:bumbaskitchen.app"
+        "applinks:www.bumbaskitchen.me",
+        "applinks:bumbaskitchen.me"
       ],
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition.",
@@ -53,22 +53,22 @@
           "data": [
             {
               "scheme": "https",
-              "host": "www.bumbaskitchen.app",
+              "host": "www.bumbaskitchen.me",
               "pathPrefix": "/menus"
             },
             {
               "scheme": "https",
-              "host": "bumbaskitchen.app",
+              "host": "bumbaskitchen.me",
               "pathPrefix": "/menus"
             },
             {
               "scheme": "https",
-              "host": "www.bumbaskitchen.app",
+              "host": "www.bumbaskitchen.me",
               "pathPrefix": "/refer"
             },
             {
               "scheme": "https",
-              "host": "bumbaskitchen.app",
+              "host": "bumbaskitchen.me",
               "pathPrefix": "/refer"
             }
           ],

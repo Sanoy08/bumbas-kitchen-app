@@ -1,10 +1,10 @@
 // src/store/authStore.ts
 
+import { useCartStore } from '@/shared/store/cartStore'; // ★ Cart Store ইমপোর্ট করা হলো
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { useCartStore } from '@/shared/store/cartStore'; // ★ Cart Store ইমপোর্ট করা হলো
 
 export type User = {
   id: string;
@@ -50,9 +50,9 @@ export const useAuthStore = create<AuthState>()(
         if (token) {
           await SecureStore.setItemAsync(TOKEN_KEY, token);
         }
-        set((state) => ({ 
-          user: userData, 
-          token: token !== undefined ? token : state.token 
+        set((state) => ({
+          user: userData,
+          token: token !== undefined ? token : state.token
         }));
 
         // ★ লগইন হওয়ার পর Cart ডাটা ব্যাকএন্ড থেকে ফেচ করা হবে
@@ -70,7 +70,7 @@ export const useAuthStore = create<AuthState>()(
 
       // অ্যাপ ওপেন হওয়ার সাথে সাথে টোকেন চেক করার ফাংশন
       initAuth: async () => {
-        const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+        const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
         try {
           const token = await SecureStore.getItemAsync(TOKEN_KEY);
           console.log('[Auth] initAuth — token found:', !!token);

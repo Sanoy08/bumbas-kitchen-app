@@ -139,7 +139,7 @@ const SuccessEffects = () => {
 };
 
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 export function SummaryScreen() {
   const router = useRouter();
@@ -536,8 +536,8 @@ export function SummaryScreen() {
                     ? ['#881337', '#9f1239', '#be123c']
                     : ['#e11d48', '#be123c', '#9f1239']
                   : !isWalletLoaded
-                  ? ['#e11d48', '#be123c', '#9f1239']
-                  : ['#334155', '#1e293b']
+                    ? ['#e11d48', '#be123c', '#9f1239']
+                    : ['#334155', '#1e293b']
               }
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -593,11 +593,10 @@ export function SummaryScreen() {
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => handleCoinToggle(!useCoins)}
-                    className={`px-4 py-2.5 rounded-full flex-row items-center gap-1.5 shadow-lg ${
-                      useCoins
+                    className={`px-4 py-2.5 rounded-full flex-row items-center gap-1.5 shadow-lg ${useCoins
                         ? 'bg-black/40 border border-white/30'
                         : 'bg-amber-400 border border-amber-300 shadow-amber-950/40'
-                    }`}
+                      }`}
                   >
                     {useCoins ? (
                       <>
@@ -625,11 +624,10 @@ export function SummaryScreen() {
               {/* Bottom: Dynamic Savings Callout */}
               {walletBalance > 0 && (
                 <View
-                  className={`mt-3.5 px-3.5 py-2.5 rounded-2xl flex-row items-center justify-between border ${
-                    useCoins
+                  className={`mt-3.5 px-3.5 py-2.5 rounded-2xl flex-row items-center justify-between border ${useCoins
                       ? 'bg-emerald-950/50 border-emerald-400/50'
                       : 'bg-black/25 border-amber-400/25'
-                  }`}
+                    }`}
                 >
                   {useCoins ? (
                     <>

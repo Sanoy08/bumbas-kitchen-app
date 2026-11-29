@@ -15,6 +15,7 @@ export function isAdminNotification(notif: any): boolean {
 
   // 1. Link checks: points to admin portal
   if (
+    link.includes('admin.bumbaskitchen.me') ||
     link.includes('admin.bumbaskitchen.app') ||
     link.includes('/admin') ||
     link.includes('admin=') ||
@@ -61,6 +62,7 @@ export function handleNotificationNavigation(rawUrl: string | undefined | null, 
 
   // Guard: if it's an admin link, do nothing in customer app
   if (
+    target.includes('admin.bumbaskitchen.me') ||
     target.includes('admin.bumbaskitchen.app') ||
     target.startsWith('/admin') ||
     target.includes('/admin') ||
@@ -70,16 +72,17 @@ export function handleNotificationNavigation(rawUrl: string | undefined | null, 
     return;
   }
 
-  // 1. Handle full URLs (e.g. https://www.bumbaskitchen.app/account/wallet or external links)
+  // 1. Handle full URLs (e.g. https://www.bumbaskitchen.me/account/wallet or external links)
   if (target.startsWith('http://') || target.startsWith('https://')) {
     try {
       // Check if it's our own domain
-      const isInternalDomain = 
-        target.includes('bumbaskitchen.app') && 
+      const isInternalDomain =
+        (target.includes('bumbaskitchen.me') || target.includes('bumbaskitchen.app')) &&
+        !target.includes('admin.bumbaskitchen.me') &&
         !target.includes('admin.bumbaskitchen.app');
 
       if (isInternalDomain) {
-        // Extract path + query (e.g. https://bumbaskitchen.app/account/wallet -> /account/wallet)
+        // Extract path + query (e.g. https://bumbaskitchen.me/account/wallet -> /account/wallet)
         const match = target.match(/^https?:\/\/[^\/]+(\/.*)?$/);
         target = match && match[1] ? match[1] : '/(shop)';
       } else {
@@ -91,7 +94,7 @@ export function handleNotificationNavigation(rawUrl: string | undefined | null, 
       }
     } catch (e) {
       console.log('[NotificationRouter] URL parse error:', e);
-      Linking.openURL(target).catch(() => {});
+      Linking.openURL(target).catch(() => { });
       return;
     }
   }

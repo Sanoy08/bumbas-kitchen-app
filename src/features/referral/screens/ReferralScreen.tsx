@@ -1,25 +1,11 @@
 // src/features/referral/screens/ReferralScreen.tsx
 
-import React, { useEffect, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Share,
-  Linking,
-  RefreshControl,
-  Platform,
-  BackHandler,
-  useWindowDimensions,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useAuthStore } from '@/shared/store/authStore';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,8 +13,6 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
-  Clock,
-  Coins,
   Copy,
   Info,
   Link2,
@@ -37,13 +21,26 @@ import {
   ShoppingCart,
   Sparkles,
   Users,
-  Wallet,
-  ShieldCheck,
+  Wallet
 } from 'lucide-react-native';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  BackHandler,
+  Linking,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  Share,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
-import { useAuthStore } from '@/shared/store/authStore';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 type ReferredFriend = {
   id: string;
@@ -138,14 +135,14 @@ export function ReferralScreen() {
     if (!code) return;
     await Clipboard.setStringAsync(code);
     if (Platform.OS === 'android' || Platform.OS === 'ios') {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
     }
     toast.success('Referral code copied to clipboard! 📋');
   };
 
   const getShareLink = () => {
     const code = data?.referralCode || (user as any)?.referralCode || '';
-    return `https://www.bumbaskitchen.app/refer?code=${code}`;
+    return `https://www.bumbaskitchen.me/refer?code=${code}`;
   };
 
   const getShareMessage = () => {
@@ -157,7 +154,7 @@ export function ReferralScreen() {
     const link = getShareLink();
     await Clipboard.setStringAsync(link);
     if (Platform.OS === 'android' || Platform.OS === 'ios') {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
     }
     toast.success('Referral link copied to clipboard! 🔗');
   };

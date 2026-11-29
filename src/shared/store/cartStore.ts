@@ -1,17 +1,16 @@
+import { useAuthStore } from '@/shared/store/authStore';
 import type { CartItem, Product } from '@/shared/types/types';
-import { createMMKV } from 'react-native-mmkv';
-import { AppState, type NativeEventSubscription } from 'react-native';
 import Pusher from 'pusher-js';
+import { AppState, type NativeEventSubscription } from 'react-native';
+import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { useAuthStore } from '@/shared/store/authStore';
 
-import { toast } from 'sonner-native';
-import { isSameDish } from '@/shared/utils/utils';
 import { showGlobalAlert } from '@/shared/components/ui/CustomAlert';
+import { isSameDish } from '@/shared/utils/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.app/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://www.bumbaskitchen.me/api';
 
 // --- MMKV Storage Setup ---
 const storage = createMMKV();
@@ -31,7 +30,7 @@ const zustandStorage = {
 type CheckoutState = {
   couponCode: string;
   couponDiscount: number;
-  useCoins: boolean;coinDiscount?: number;
+  useCoins: boolean; coinDiscount?: number;
 };
 
 interface CartState {
@@ -42,7 +41,7 @@ interface CartState {
   isInitialized: boolean;
   syncIntervalId: ReturnType<typeof setTimeout> | null;
   appStateSubscription: NativeEventSubscription | null;
-  
+
   // Conflict Resolution
   pendingConflictProduct: Product | null;
   pendingConflictQuantity: number;
@@ -86,7 +85,7 @@ export const useCartStore = create<CartState>()(
       pendingConflictQuantity: 1,
       conflictType: null,
 
-      setPendingConflict: (product, quantity = 1, conflictType = null) => 
+      setPendingConflict: (product, quantity = 1, conflictType = null) =>
         set({ pendingConflictProduct: product, pendingConflictQuantity: quantity, conflictType }),
 
       resolveConflict: (action) => {
@@ -101,7 +100,7 @@ export const useCartStore = create<CartState>()(
           items.forEach(item => {
             removeItem(item.id);
           });
-          
+
           setTimeout(() => {
             get().addItem(pendingConflictProduct, pendingConflictQuantity, true);
           }, 50);
@@ -130,8 +129,8 @@ export const useCartStore = create<CartState>()(
       fetchCartFromDB: async () => {
         const token = useAuthStore.getState().token;
         if (!token) {
-            set({ isInitialized: true });
-            return;
+          set({ isInitialized: true });
+          return;
         }
 
         const { isDirty, items } = get();
@@ -148,7 +147,7 @@ export const useCartStore = create<CartState>()(
         try {
           const res = await fetch(`${API_URL}/cart`, {
             method: 'GET',
-            headers: { 
+            headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${token}`,
             }
@@ -164,7 +163,7 @@ export const useCartStore = create<CartState>()(
                 const parsed = JSON.parse(cached);
                 cachedSpecials = parsed.todaysSpecials || [];
               }
-            } catch {}
+            } catch { }
 
             const enrichedItems = data.items.map((dbItem: CartItem) => {
               const matchedLocal = currentItems.find(local => isSameDish(local, dbItem));
@@ -172,18 +171,18 @@ export const useCartStore = create<CartState>()(
               const isSpecial = matchedLocal?.isDailySpecial !== undefined
                 ? matchedLocal.isDailySpecial
                 : Boolean(
-                    dbItem.isDailySpecial || 
-                    (!dbItem.isSpecialOffer && (dbItem.deliveryDate || (dbItem.mealType && dbItem.mealType !== 'all')))
-                  );
+                  dbItem.isDailySpecial ||
+                  (!dbItem.isSpecialOffer && (dbItem.deliveryDate || (dbItem.mealType && dbItem.mealType !== 'all')))
+                );
 
               return {
                 ...dbItem,
                 dishId: dbItem.dishId || matchedLocal?.dishId || (isSpecial ? (specialMatch?.dishId || specialMatch?.id) : undefined),
                 isDailySpecial: isSpecial,
-                deliveryDate: isSpecial 
+                deliveryDate: isSpecial
                   ? (dbItem.deliveryDate || matchedLocal?.deliveryDate || specialMatch?.deliveryDate || specialMatch?.date)
                   : undefined,
-                mealType: isSpecial 
+                mealType: isSpecial
                   ? (dbItem.mealType || matchedLocal?.mealType || specialMatch?.mealType)
                   : undefined,
               };
@@ -191,15 +190,15 @@ export const useCartStore = create<CartState>()(
 
             set({ items: enrichedItems, isDirty: false });
           } else {
-             // DB theke fail korle kintu local storage e thakle dirty true kora (Next.js behavior)
-             if (get().items.length > 0) {
-                 set({ isDirty: true });
-             }
+            // DB theke fail korle kintu local storage e thakle dirty true kora (Next.js behavior)
+            if (get().items.length > 0) {
+              set({ isDirty: true });
+            }
           }
         } catch (error) {
           console.error("Cart Fetch failed", error);
         } finally {
-            set({ isInitialized: true });
+          set({ isInitialized: true });
         }
       },
 
@@ -217,8 +216,8 @@ export const useCartStore = create<CartState>()(
 
           // 1. Special Offer Clash (Festivals / Campaigns)
           if (hasSpecialOffer !== isProductSpecialOffer) {
-            set({ 
-              pendingConflictProduct: product, 
+            set({
+              pendingConflictProduct: product,
               pendingConflictQuantity: quantity,
               conflictType: 'special_offer_clash'
             });
@@ -300,15 +299,15 @@ export const useCartStore = create<CartState>()(
           const mergedDishId = product.dishId || existingItem.dishId || product.id || existingItem.id;
 
           newItems = items.map((item) =>
-            isSameDish(item, product) ? { 
-                ...item, 
-                quantity: item.quantity + quantity,
-                dishId: mergedDishId,
-                isSpecialOffer: product.isSpecialOffer !== undefined ? product.isSpecialOffer : item.isSpecialOffer,
-                deliveryDate: mergedDeliveryDate,
-                orderCutoffTime: product.orderCutoffTime !== undefined ? product.orderCutoffTime : item.orderCutoffTime,
-                mealType: mergedMealType,
-                isDailySpecial: isMergedSpecial
+            isSameDish(item, product) ? {
+              ...item,
+              quantity: item.quantity + quantity,
+              dishId: mergedDishId,
+              isSpecialOffer: product.isSpecialOffer !== undefined ? product.isSpecialOffer : item.isSpecialOffer,
+              deliveryDate: mergedDeliveryDate,
+              orderCutoffTime: product.orderCutoffTime !== undefined ? product.orderCutoffTime : item.orderCutoffTime,
+              mealType: mergedMealType,
+              isDailySpecial: isMergedSpecial
             } : item
           );
         } else {
@@ -332,7 +331,7 @@ export const useCartStore = create<CartState>()(
         set({ items: newItems, isDirty: true });
 
         if (showToast) {
-           // Toast.show({ type: 'success', text1: `Added "${product.name}" to cart` });
+          // Toast.show({ type: 'success', text1: `Added "${product.name}" to cart` });
         }
       },
 
@@ -394,17 +393,17 @@ export const useCartStore = create<CartState>()(
       validateSpecialOffers: (activeOffers) => {
         const { items, removeItem } = get();
         const removedItemNames: string[] = [];
-        
+
         items.forEach((item) => {
           if (item.isSpecialOffer) {
             // Check if it exists in the active offers list
             const activeOffer = activeOffers.find((offer) => offer.id === item.id);
-            
+
             // It's invalid if not found, OR if its orderCutoffTime has passed
             const isMissing = !activeOffer;
             const isExpired = activeOffer?.orderCutoffTime && new Date() > new Date(activeOffer.orderCutoffTime);
             const isItemExpired = item.orderCutoffTime && new Date() > new Date(item.orderCutoffTime);
-            
+
             if (isMissing || isExpired || isItemExpired) {
               // Note: removeItem internally sets isDirty to true
               removeItem(item.id);
@@ -412,30 +411,30 @@ export const useCartStore = create<CartState>()(
             }
           }
         });
-        
+
         if (removedItemNames.length > 0 && useAuthStore.getState().token) {
           get().syncToDatabase();
         }
-        
+
         return removedItemNames;
       },
 
       // ★ Database e POST Request
       syncToDatabase: async () => {
         const { items } = get();
-        const token = useAuthStore.getState().token; 
-        
+        const token = useAuthStore.getState().token;
+
         if (!token) {
           console.log('[Cart Sync] ❌ Skipped sync — no token');
           return;
         }
-        
+
         set({ isSyncing: true });
         try {
           console.log(`[Cart Sync] 📤 Sending ${items.length} items to DB...`);
           await fetch(`${API_URL}/cart`, {
             method: 'POST',
-            headers: { 
+            headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${token}`,
             },
@@ -451,61 +450,61 @@ export const useCartStore = create<CartState>()(
 
       // ★ 30-Second Auto Sync Interval with AppState Battery Drain Fix
       startAutoSync: () => {
-         get().stopAutoSync();
-         
-         // Start interval immediately if app is active
-         const startInterval = () => {
-           if (!get().syncIntervalId) {
-             const interval = setInterval(() => {
-                const { isDirty, isSyncing } = get();
-                const token = useAuthStore.getState().token;
-                console.log(`[Cart Sync] Tick — isDirty: ${isDirty}, hasToken: ${!!token}`);
-                if (token && isDirty && !isSyncing) {
-                   console.log('[Cart Sync] ✅ Syncing to database...');
-                   get().syncToDatabase();
-                }
-             }, 30000);
-             set({ syncIntervalId: interval });
-           }
-         };
+        get().stopAutoSync();
 
-         const stopInterval = () => {
-           const { syncIntervalId } = get();
-           if (syncIntervalId) {
-             clearInterval(syncIntervalId);
-             set({ syncIntervalId: null });
-           }
-         };
+        // Start interval immediately if app is active
+        const startInterval = () => {
+          if (!get().syncIntervalId) {
+            const interval = setInterval(() => {
+              const { isDirty, isSyncing } = get();
+              const token = useAuthStore.getState().token;
+              console.log(`[Cart Sync] Tick — isDirty: ${isDirty}, hasToken: ${!!token}`);
+              if (token && isDirty && !isSyncing) {
+                console.log('[Cart Sync] ✅ Syncing to database...');
+                get().syncToDatabase();
+              }
+            }, 30000);
+            set({ syncIntervalId: interval });
+          }
+        };
 
-         // Listen to AppState to pause sync when in background, and flush any unsynced changes immediately
-         const subscription = AppState.addEventListener('change', (nextAppState) => {
-           if (nextAppState === 'active') {
-             startInterval();
-           } else {
-             stopInterval();
-             // User swiped up, minimized or exited app -> flush sync immediately to DB!
-             const { isDirty, isSyncing } = get();
-             const token = useAuthStore.getState().token;
-             if (token && isDirty && !isSyncing) {
-               console.log('[Cart Sync] 📱 App minimized or exiting with unsynced changes. Flushing sync to DB...');
-               get().syncToDatabase();
-             }
-           }
-         });
+        const stopInterval = () => {
+          const { syncIntervalId } = get();
+          if (syncIntervalId) {
+            clearInterval(syncIntervalId);
+            set({ syncIntervalId: null });
+          }
+        };
 
-         set({ appStateSubscription: subscription });
-         startInterval();
+        // Listen to AppState to pause sync when in background, and flush any unsynced changes immediately
+        const subscription = AppState.addEventListener('change', (nextAppState) => {
+          if (nextAppState === 'active') {
+            startInterval();
+          } else {
+            stopInterval();
+            // User swiped up, minimized or exited app -> flush sync immediately to DB!
+            const { isDirty, isSyncing } = get();
+            const token = useAuthStore.getState().token;
+            if (token && isDirty && !isSyncing) {
+              console.log('[Cart Sync] 📱 App minimized or exiting with unsynced changes. Flushing sync to DB...');
+              get().syncToDatabase();
+            }
+          }
+        });
+
+        set({ appStateSubscription: subscription });
+        startInterval();
       },
 
       stopAutoSync: () => {
-         const { syncIntervalId, appStateSubscription } = get();
-         if (syncIntervalId) {
-            clearInterval(syncIntervalId);
-         }
-         if (appStateSubscription) {
-            appStateSubscription.remove();
-         }
-         set({ syncIntervalId: null, appStateSubscription: null });
+        const { syncIntervalId, appStateSubscription } = get();
+        if (syncIntervalId) {
+          clearInterval(syncIntervalId);
+        }
+        if (appStateSubscription) {
+          appStateSubscription.remove();
+        }
+        set({ syncIntervalId: null, appStateSubscription: null });
       },
 
       // ★ Pusher Real-time Init
@@ -518,7 +517,7 @@ export const useCartStore = create<CartState>()(
         });
 
         const channel = pusher.subscribe(`user-${user.id}`);
-        
+
         channel.bind('cart-updated', (data: { items: CartItem[] }) => {
           const { isSyncing, items: currentItems } = get();
           if (!isSyncing) {
@@ -527,9 +526,9 @@ export const useCartStore = create<CartState>()(
               const isSpecial = matchedLocal?.isDailySpecial !== undefined
                 ? matchedLocal.isDailySpecial
                 : Boolean(
-                    dbItem.isDailySpecial || 
-                    (!dbItem.isSpecialOffer && (dbItem.deliveryDate || (dbItem.mealType && dbItem.mealType !== 'all')))
-                  );
+                  dbItem.isDailySpecial ||
+                  (!dbItem.isSpecialOffer && (dbItem.deliveryDate || (dbItem.mealType && dbItem.mealType !== 'all')))
+                );
               return {
                 ...dbItem,
                 dishId: dbItem.dishId || matchedLocal?.dishId,
@@ -555,10 +554,10 @@ export const useCartStore = create<CartState>()(
     {
       name: 'bumbas-kitchen-cart',
       storage: createJSONStorage(() => zustandStorage),
-      partialize: (state) => ({ 
-        items: state.items, 
+      partialize: (state) => ({
+        items: state.items,
         checkoutState: state.checkoutState,
-        isDirty: state.isDirty 
+        isDirty: state.isDirty
       }),
     }
   )
